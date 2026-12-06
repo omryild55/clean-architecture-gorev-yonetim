@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: gorev-yonetim-sistemi
+    container_name: gorev-yonetim-sistemi1
     ports:
       - "8001:8001"
     environment:

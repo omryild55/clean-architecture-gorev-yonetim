@@ -226,10 +226,10 @@
       istisnaKutu.className = "istisna-kutusu";
       istisnaKutu.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-          <strong style="font-size:12px;color:#fda4af">Domain İstisnası -> Global Exception Handler</strong>
+          <strong style="font-size:12px;color:#be123c">Domain İstisnası -> Global Exception Handler</strong>
           <span class="rozet err">${htmlKacis(iz.domainIstisnaSinifi || "Doğrulama Hatası")} · HTTP ${iz.durumKodu}</span>
         </div>
-        <div style="font-size:12px;color:#ffe4e6;margin-top:5px">${htmlKacis(iz.veri?.mesaj || "İstek Domain kurallarına takıldı.")}</div>
+        <div style="font-size:12px;color:#881337;margin-top:5px">${htmlKacis(iz.veri?.mesaj || "İstek Domain kurallarına takıldı.")}</div>
         <pre class="json-pre">${htmlKacis(JSON.stringify(iz.veri, null, 2))}</pre>
       `;
     } else {
@@ -239,7 +239,7 @@
         : iz.veri || { durum: "HTTP 204 No Content (Silindi)" };
       istisnaKutu.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-          <strong style="font-size:12px;color:#34d399">Başarılı Katman Tamamlaması</strong>
+          <strong style="font-size:12px;color:#047857">Başarılı Katman Tamamlaması</strong>
           <span class="rozet ok">HTTP ${iz.durumKodu} · ${htmlKacis(iz.depoSinifi)}</span>
         </div>
         <pre class="json-pre">${htmlKacis(JSON.stringify(ozetVeri, null, 2))}</pre>
@@ -968,45 +968,46 @@
     const basliklar = aktorler
       .map(
         (ad, i) => `
-      <rect x="${xs[i] - 42}" y="12" width="84" height="28" rx="6" fill="#121e36" stroke="#304c80" />
-      <text x="${xs[i]}" y="30" text-anchor="middle" fill="#e7eef8" font-size="9" font-weight="700" font-family="monospace">${htmlKacis(ad.slice(0, 14))}</text>
-      <line x1="${xs[i]}" y1="40" x2="${xs[i]}" y2="296" stroke="#1e3154" stroke-dasharray="4 4" />
+      <rect x="${xs[i] - 42}" y="12" width="84" height="28" rx="6" fill="#ffffff" stroke="#cbd5e1" />
+      <text x="${xs[i]}" y="30" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="700" font-family="monospace">${htmlKacis(ad.slice(0, 14))}</text>
+      <line x1="${xs[i]}" y1="40" x2="${xs[i]}" y2="296" stroke="#cbd5e1" stroke-dasharray="4 4" />
     `
       )
       .join("");
 
     const altAkis = ihlal
       ? `
-        <path d="M ${xs[3]} 176 L ${xs[1]} 176" stroke="#f43f5e" stroke-width="2" marker-end="url(#sOkRed)" />
-        <text x="${(xs[3] + xs[1]) / 2}" y="168" text-anchor="middle" fill="#fda4af" font-size="9.5" font-weight="700" font-family="monospace">raise DomainHatasi</text>
-        <rect x="${xs[4] - 38}" y="190" width="76" height="30" rx="6" fill="#2c0b16" stroke="#f43f5e" stroke-dasharray="3 3" />
-        <text x="${xs[4]}" y="209" text-anchor="middle" fill="#fda4af" font-size="8.5" font-family="monospace">ENGELLENDİ</text>
-        <path d="M ${xs[1]} 248 L ${xs[0]} 248" stroke="#f43f5e" stroke-width="2" marker-end="url(#sOkRed)" />
-        <text x="${(xs[1] + xs[0]) / 2}" y="240" text-anchor="middle" fill="#fb7185" font-size="9" font-family="monospace">${htmlKacis(sonucYazi)}</text>
+        <path d="M ${xs[3]} 176 L ${xs[1]} 176" stroke="#e11d48" stroke-width="2" marker-end="url(#sOkRed)" />
+        <text x="${(xs[3] + xs[1]) / 2}" y="168" text-anchor="middle" fill="#be123c" font-size="9.5" font-weight="700" font-family="monospace">raise DomainHatasi</text>
+        <rect x="${xs[4] - 38}" y="190" width="76" height="30" rx="6" fill="#fff1f2" stroke="#e11d48" stroke-dasharray="3 3" />
+        <text x="${xs[4]}" y="209" text-anchor="middle" fill="#be123c" font-size="8.5" font-weight="700" font-family="monospace">ENGELLENDİ</text>
+        <path d="M ${xs[1]} 248 L ${xs[0]} 248" stroke="#e11d48" stroke-width="2" marker-end="url(#sOkRed)" />
+        <text x="${(xs[1] + xs[0]) / 2}" y="240" text-anchor="middle" fill="#be123c" font-size="9" font-weight="600" font-family="monospace">${htmlKacis(sonucYazi)}</text>
       `
       : `
-        <path d="M ${xs[3]} 176 L ${xs[2]} 176" stroke="#10b981" stroke-width="1.8" marker-end="url(#sOkGreen)" />
-        <text x="${(xs[3] + xs[2]) / 2}" y="168" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="monospace">Kural OK</text>
-        <path d="M ${xs[2]} 214 L ${xs[4]} 214" stroke="#10b981" stroke-width="2" marker-end="url(#sOkGreen)" />
-        <text x="${(xs[2] + xs[4]) / 2}" y="206" text-anchor="middle" fill="#34d399" font-size="9" font-family="monospace">Repository Port (ABC)</text>
-        <path d="M ${xs[1]} 258 L ${xs[0]} 258" stroke="#10b981" stroke-width="2" marker-end="url(#sOkGreen)" />
-        <text x="${(xs[1] + xs[0]) / 2}" y="250" text-anchor="middle" fill="#34d399" font-size="9" font-family="monospace">${htmlKacis(sonucYazi)}</text>
+        <path d="M ${xs[3]} 176 L ${xs[2]} 176" stroke="#059669" stroke-width="1.8" marker-end="url(#sOkGreen)" />
+        <text x="${(xs[3] + xs[2]) / 2}" y="168" text-anchor="middle" fill="#047857" font-size="9" font-weight="600" font-family="monospace">Kural OK</text>
+        <path d="M ${xs[2]} 214 L ${xs[4]} 214" stroke="#059669" stroke-width="2" marker-end="url(#sOkGreen)" />
+        <text x="${(xs[2] + xs[4]) / 2}" y="206" text-anchor="middle" fill="#047857" font-size="9" font-weight="600" font-family="monospace">Repository Port (ABC)</text>
+        <path d="M ${xs[1]} 258 L ${xs[0]} 258" stroke="#059669" stroke-width="2" marker-end="url(#sOkGreen)" />
+        <text x="${(xs[1] + xs[0]) / 2}" y="250" text-anchor="middle" fill="#047857" font-size="9" font-weight="600" font-family="monospace">${htmlKacis(sonucYazi)}</text>
       `;
 
     alan.innerHTML = `
       <svg viewBox="0 0 510 310" role="img" aria-label="Sıralama Diyagramı">
         <defs>
-          <marker id="sOkCyan" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#22d3ee" /></marker>
-          <marker id="sOkGreen" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#10b981" /></marker>
-          <marker id="sOkRed" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#f43f5e" /></marker>
+          <marker id="sOkCyan" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0284c7" /></marker>
+          <marker id="sOkAmber" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#d97706" /></marker>
+          <marker id="sOkGreen" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#059669" /></marker>
+          <marker id="sOkRed" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#e11d48" /></marker>
         </defs>
         ${basliklar}
-        <path d="M ${xs[0]} 74 L ${xs[1]} 74" stroke="#22d3ee" stroke-width="2" marker-end="url(#sOkCyan)" />
-        <text x="${(xs[0] + xs[1]) / 2}" y="66" text-anchor="middle" fill="#67e8f9" font-size="8.5" font-family="monospace">${htmlKacis(endpoint.slice(0, 18))}</text>
-        <path d="M ${xs[1]} 108 L ${xs[2]} 108" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#sOkCyan)" />
-        <text x="${(xs[1] + xs[2]) / 2}" y="100" text-anchor="middle" fill="#a5b4fc" font-size="8.5" font-family="monospace">${htmlKacis(useCase.slice(0, 18))}</text>
-        <path d="M ${xs[2]} 140 L ${xs[3]} 140" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#sOkCyan)" />
-        <text x="${(xs[2] + xs[3]) / 2}" y="132" text-anchor="middle" fill="#fcd34d" font-size="8.5" font-family="monospace">İş Kuralı Denetimi</text>
+        <path d="M ${xs[0]} 74 L ${xs[1]} 74" stroke="#0284c7" stroke-width="2" marker-end="url(#sOkCyan)" />
+        <text x="${(xs[0] + xs[1]) / 2}" y="66" text-anchor="middle" fill="#0369a1" font-size="8.5" font-weight="600" font-family="monospace">${htmlKacis(endpoint.slice(0, 18))}</text>
+        <path d="M ${xs[1]} 108 L ${xs[2]} 108" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#sOkCyan)" />
+        <text x="${(xs[1] + xs[2]) / 2}" y="100" text-anchor="middle" fill="#3730a3" font-size="8.5" font-weight="600" font-family="monospace">${htmlKacis(useCase.slice(0, 18))}</text>
+        <path d="M ${xs[2]} 140 L ${xs[3]} 140" stroke="#d97706" stroke-width="1.8" marker-end="url(#sOkAmber)" />
+        <text x="${(xs[2] + xs[3]) / 2}" y="132" text-anchor="middle" fill="#b45309" font-size="8.5" font-weight="600" font-family="monospace">İş Kuralı Denetimi</text>
         ${altAkis}
       </svg>
     `;
@@ -1247,11 +1248,95 @@
       baypasModuGuncelle(e.target.checked);
     });
 
+    const RASTGELE_GOREV_HAVUZU = [
+      { baslik: "JWT Yenileme Token Rotasyonu", aciklama: "Oturum güvenliği için kısa ömürlü erişim anahtarı ve yenileme mekanizması.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
+      { baslik: "SQLite İndeks Performans Analizi", aciklama: "Durum ve öncelik filtre sorgularında EXPLAIN QUERY PLAN optimizasyonu.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
+      { baslik: "Docker Çok Aşamalı İmaj Küçültme", aciklama: "Multi-stage build ile üretim konteyner boyutunu %45 azaltma çalışması.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
+      { baslik: "Eski XML Yapılandırma Okuyucusunu Kaldır", aciklama: "Artık kullanılmayan legacy ayar dosyasının kod tabanından temizlenmesi.", oncelik: "DUSUK", hedefDurum: "IPTAL_EDILDI" },
+      { baslik: "Rate Limiting Middleware Entegrasyonu", aciklama: "API uç noktalarında dakika bazlı istek sınırı koruması uygulanması.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
+      { baslik: "Domain Event Yayıncı Arayüzü Tasarla", aciklama: "Durum değişikliklerinde dış adaptörleri tetikleyecek soyut olay portu.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
+      { baslik: "Pydantic v2 Şema Doğrulama Refactoring", aciklama: "Sunum katmanı DTO dönüşümlerinin tip güvenliğinin artırılması.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
+      { baslik: "Swagger OpenAPI Örnek Yanıt Zenginleştirme", aciklama: "400 ve 422 hata şemalarının /docs ekranında detaylı belgelenmesi.", oncelik: "DUSUK", hedefDurum: "BEKLEMEDE" },
+      { baslik: "Ödeme Ağ Geçidi Zaman Aşımı Koruması", aciklama: "Harici servis yanıt vermediğinde circuit breaker devreye alınması.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
+      { baslik: "PostgreSQL Adaptörü Taslak Sözleşmesi", aciklama: "GorevRepositoryArayuzu için asyncpg tabanlı yeni depo adaptörü.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
+      { baslik: "GitHub Actions Test Paralelleştirme", aciklama: "CI hattında Pytest ve AST kontrollerinin süresini yarıya indirme.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
+      { baslik: "Kullanılmayan CSV Dışa Aktarım Prototipi", aciklama: "JSON raporlamaya geçildiği için eski CSV modülünün iptal edilmesi.", oncelik: "DUSUK", hedefDurum: "IPTAL_EDILDI" },
+      { baslik: "Audit Log Zaman Damgası UTC Standardı", aciklama: "Tüm aktivite kayıtlarının ISO-8601 UTC formatında saklanması.", oncelik: "YUKSEK", hedefDurum: "TAMAMLANDI" },
+      { baslik: "Kilitli Görev İstisna Test Matrisi", aciklama: "TAMAMLANDI ve IPTAL_EDILDI durumları için negatif API senaryoları.", oncelik: "ORTA", hedefDurum: "BEKLEMEDE" },
+      { baslik: "Canlı Bellek Sızıntısı Profilleme", aciklama: "In-Memory repository altında 10.000 görev ile stres testi koşumu.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
+      { baslik: "Türkçe Karakter Casefold Arama İyileştirmesi", aciklama: "İ/ı ve Ş/ş harflerinde büyük-küçük harf duyarsız arama doğrulaması.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
+      { baslik: "Eski Monolitik Servis Dosyasını Arşivle", aciklama: "Clean Architecture geçişi sonrası gereksiz kalan tek dosya kodun iptali.", oncelik: "DUSUK", hedefDurum: "IPTAL_EDILDI" },
+      { baslik: "Healthcheck Uç Noktası Gecikme Metriği", aciklama: "Docker HEALTHCHECK için DB ping süresinin yanıt gövdesine eklenmesi.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
+      { baslik: "Veri Göçü (Migration) Yedekleme Betiği", aciklama: "Şema güncellemesi öncesi otomatik SQLite anlık görüntüsü alınması.", oncelik: "KRITIK", hedefDurum: "BEKLEMEDE" },
+      { baslik: "Kanban Kart Erişilebilirlik (ARIA) Etiketleri", aciklama: "Klavye navigasyonu ve ekran okuyucu uyumluluk iyileştirmeleri.", oncelik: "DUSUK", hedefDurum: "TAMAMLANDI" },
+    ];
+
     document.getElementById("ornek-veri-btn").addEventListener("click", async () => {
-      const iz = await istekGonder("/api/v1/sistem/ornek-veri-yukle", { method: "POST" });
-      if (iz.basarili && iz.veri) {
-        bildirimGoster("Demo Verisi Yüklendi", iz.veri.mesaj, "ok", iz.izId);
+      const btn = document.getElementById("ornek-veri-btn");
+      btn.disabled = true;
+      try {
+        const mevcutBasliklar = new Set((kokpitDurumu.tumGorevler || []).map((g) => g.baslik));
+        let adaylar = RASTGELE_GOREV_HAVUZU.filter((x) => !mevcutBasliklar.has(x.baslik));
+        if (adaylar.length < 5) adaylar = [...RASTGELE_GOREV_HAVUZU];
+        // Fisher-Yates karıştırma
+        for (let i = adaylar.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [adaylar[i], adaylar[j]] = [adaylar[j], adaylar[i]];
+        }
+        const secilenler = adaylar.slice(0, 5);
+        const benzersizEtiket = Math.floor(100 + Math.random() * 900);
+        let eklenen = 0;
+
+        for (const item of secilenler) {
+          const gunFarki = 2 + Math.floor(Math.random() * 14);
+          const bitis = new Date(Date.now() + gunFarki * 86400 * 1000).toISOString();
+          const baslik = mevcutBasliklar.has(item.baslik) ? `${item.baslik} #${benzersizEtiket}` : item.baslik;
+          const olustur = await istekGonder("/api/v1/gorevler", {
+            method: "POST",
+            body: JSON.stringify({ baslik, aciklama: item.aciklama, oncelik: item.oncelik, bitis_tarihi: bitis }),
+          });
+          if (olustur.basarili && olustur.veri) {
+            eklenen++;
+            const id = olustur.veri.id;
+            if (item.hedefDurum === "DEVAM_EDIYOR") {
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "DEVAM_EDIYOR" }) });
+            } else if (item.hedefDurum === "TAMAMLANDI") {
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "DEVAM_EDIYOR" }) });
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "TAMAMLANDI" }) });
+            } else if (item.hedefDurum === "IPTAL_EDILDI") {
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "IPTAL_EDILDI" }) });
+            }
+          }
+        }
+        bildirimGoster("Rastgele Görevler Eklendi", `${eklenen} yeni rastgele görev eklendi.`, "ok");
         await gorevleriYukle(false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("tumunu-sil-btn").addEventListener("click", async () => {
+      const mevcutlar = kokpitDurumu.tumGorevler || [];
+      if (!mevcutlar.length) {
+        bildirimGoster("Veritabanı Zaten Boş", "Silinecek görev bulunamadı.", "info");
+        return;
+      }
+      if (!window.confirm(`Toplam ${mevcutlar.length} görev silinsin mi?`)) return;
+      const btn = document.getElementById("tumunu-sil-btn");
+      btn.disabled = true;
+      try {
+        let silinen = 0;
+        for (const g of mevcutlar) {
+          if (g.oncelik === "KRITIK" && g.durum === "DEVAM_EDIYOR") {
+            await istekGonder(`/api/v1/gorevler/${g.id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "BEKLEMEDE" }) });
+          }
+          const res = await istekGonder(`/api/v1/gorevler/${g.id}`, { method: "DELETE" });
+          if (res.basarili) silinen++;
+        }
+        bildirimGoster("Veritabanı Temizlendi", `${silinen} görev başarıyla silindi.`, "ok");
+        await gorevleriYukle(false);
+      } finally {
+        btn.disabled = false;
       }
     });
 

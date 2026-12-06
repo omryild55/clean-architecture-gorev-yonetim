@@ -19,7 +19,7 @@ if not exist "C:\Program Files\Docker\Docker\Docker Desktop.exe" (
     exit /b 1
 )
 
-echo Docker motoru arka planda uyandiriliyor...
+echo Docker Başlatılıyor...
 start "" /min "C:\Program Files\Docker\Docker\Docker Desktop.exe"
 
 set /a deneme=0
@@ -35,7 +35,7 @@ docker info >nul 2>&1
 if %errorlevel% neq 0 goto bekle
 
 :sunucu_baslat
-echo Gorev Yonetim Sistemi sunucusu baslatiliyor...
+echo Gorev Yönetim Sistemi sunucusu başlatiliyor...
 docker compose up -d --build --force-recreate
 if %errorlevel% neq 0 (
     echo.
