@@ -1293,18 +1293,18 @@
           const baslik = mevcutBasliklar.has(item.baslik) ? `${item.baslik} #${benzersizEtiket}` : item.baslik;
           const olustur = await istekGonder("/api/v1/gorevler", {
             method: "POST",
-            body: JSON.stringify({ baslik, aciklama: item.aciklama, oncelik: item.oncelik, bitis_tarihi: bitis }),
+            body: { baslik, aciklama: item.aciklama, oncelik: item.oncelik, bitis_tarihi: bitis },
           });
           if (olustur.basarili && olustur.veri) {
             eklenen++;
             const id = olustur.veri.id;
             if (item.hedefDurum === "DEVAM_EDIYOR") {
-              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "DEVAM_EDIYOR" }) });
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } });
             } else if (item.hedefDurum === "TAMAMLANDI") {
-              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "DEVAM_EDIYOR" }) });
-              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "TAMAMLANDI" }) });
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } });
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "TAMAMLANDI" } });
             } else if (item.hedefDurum === "IPTAL_EDILDI") {
-              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "IPTAL_EDILDI" }) });
+              await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "IPTAL_EDILDI" } });
             }
           }
         }
@@ -1328,7 +1328,7 @@
         let silinen = 0;
         for (const g of mevcutlar) {
           if (g.oncelik === "KRITIK" && g.durum === "DEVAM_EDIYOR") {
-            await istekGonder(`/api/v1/gorevler/${g.id}/durum`, { method: "PATCH", body: JSON.stringify({ yeni_durum: "BEKLEMEDE" }) });
+            await istekGonder(`/api/v1/gorevler/${g.id}/durum`, { method: "PATCH", body: { yeni_durum: "BEKLEMEDE" } });
           }
           const res = await istekGonder(`/api/v1/gorevler/${g.id}`, { method: "DELETE" });
           if (res.basarili) silinen++;
