@@ -178,6 +178,16 @@ class Gorev:
         elif bitis_tarihini_temizle:
             yeni_bitis = None
 
+        if (
+            "[KORUMALI]" in self._aciklama
+            and aciklama is not None
+            and "[KORUMALI]" not in aciklama
+        ):
+            raise KilitliGorevHatasi(
+                "Korumalı olarak işaretlenmiş bir iş emrinin koruma kilidi düzenleme ile kaldırılamaz. "
+                "Kaydı silmek için önce IPTAL_EDILDI durumuna alın."
+            )
+
         self._baslik = yeni_baslik
         if aciklama is not None:
             self._aciklama = aciklama.strip()
@@ -240,6 +250,15 @@ class Gorev:
             raise KritikGorevSilinemezHatasi(
                 "Önceliği KRITIK ve durumu DEVAM_EDIYOR olan bir görev doğrudan "
                 "silinemez; önce IPTAL_EDILDI durumuna alınmalıdır."
+            )
+
+        if (
+            self._durum != GorevDurumu.IPTAL_EDILDI
+            and ("[KORUMALI]" in self._aciklama or "[KORUMALI]" in self.baslik)
+        ):
+            raise KritikGorevSilinemezHatasi(
+                "Bu iş emri 'Korumalı (Silinemez)' olarak işaretlenmiştir. "
+                "Silmek için önce iş emrini IPTAL_EDILDI durumuna alın."
             )
 
     def izinli_durum_gecisleri(self) -> list[GorevDurumu]:

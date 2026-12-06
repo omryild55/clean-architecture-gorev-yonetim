@@ -5,6 +5,8 @@
     aktifSekme: "operasyon",
     gorunumModu: "kanban",
     baypasAktif: false,
+    seciliBirim: "",
+    mimariPanelAcik: true,
     tumGorevler: [],
     gorunenGorevler: [],
     sistemBilgisi: null,
@@ -21,6 +23,285 @@
     cekmeceGorevId: null,
     animasyonSayaci: 0,
   };
+
+  const HASTANE_BIRIMLERI = {
+    Biyomedikal: {
+      ad: "Biyomedikal",
+      ikon: "🩺",
+      sablonlar: [
+        { baslik: "Yoğun Bakım Hasta Monitörü Arızası", aciklama: "YBÜ-2 yatağındaki EKG/SpO2 monitöründe sinyal kesintisi; acil teknik müdahale ve kalibrasyon gerekli.", oncelik: "KRITIK", saat: 12 },
+        { baslik: "Defibrilatör Periyodik Kalibrasyonu", aciklama: "Acil servis defibrilatör cihazının 6 aylık enerji çıkış testi ve teknik onay kaydı.", oncelik: "YUKSEK", saat: 48 },
+        { baslik: "Ventilatör Oksijen Sensörü Bakımı", aciklama: "Solunum cihazı akış sensörü değişimi ve sızdırmazlık doğrulaması.", oncelik: "KRITIK", saat: 24 },
+        { baslik: "İnfüzyon Pompası Yazılım & Doz Testi", aciklama: "Onkoloji servisi infüzyon pompalarının akış hassasiyeti kontrolü.", oncelik: "ORTA", saat: 72 },
+      ],
+    },
+    Sterilizasyon: {
+      ad: "Sterilizasyon",
+      ikon: "🧪",
+      sablonlar: [
+        { baslik: "Ameliyathane Ortopedi Seti Otoklav Çevrimi", aciklama: "Salon-3 cerrahi setinin 134°C buhar sterilizasyonu, Bowie-Dick ve biyolojik indikatör onayı.", oncelik: "KRITIK", saat: 8 },
+        { baslik: "Cerrahi Alet Paketleme & Barkodlama", aciklama: "KVC setlerinin çift katmanlı steril bariyer paketlemesi ve lot takibi.", oncelik: "YUKSEK", saat: 24 },
+        { baslik: "Otoklav #2 Haftalık Çevrim Kontrolü", aciklama: "Basınç, sıcaklık grafiği ve vakum kaçak testi sonuçlarının arşivlenmesi.", oncelik: "ORTA", saat: 72 },
+        { baslik: "Endoskopi Dezenfeksiyon Ünitesi Doğrulama", aciklama: "Yüksek düzey dezenfeksiyon solüsyonu konsantrasyon testi.", oncelik: "YUKSEK", saat: 36 },
+      ],
+    },
+    Laboratuvar: {
+      ad: "Laboratuvar",
+      ikon: "🔬",
+      sablonlar: [
+        { baslik: "Acil Kan Gazı Numune Kabul & Önceliklendirme", aciklama: "Acil servisten gelen kritik biyokimya numunelerinin kabul ve hızlı analiz süreci.", oncelik: "KRITIK", saat: 6 },
+        { baslik: "Biyokimya Otoanalizör Günlük Kalite Kontrol", aciklama: "İç kalite kontrol serumları ile sapma analizi ve cihaz onayı.", oncelik: "YUKSEK", saat: 24 },
+        { baslik: "Hemolizli Numune Reddi ve Yeniden Talep", aciklama: "Uygunsuz tüp/hemoliz nedeniyle numune reddi kaydı ve servis bildirimi.", oncelik: "ORTA", saat: 18 },
+        { baslik: "Mikrobiyoloji İnkübatör Sıcaklık Doğrulama", aciklama: "Kültür dolaplarının 37°C stabilite kontrolü ve sensör kaydı.", oncelik: "DUSUK", saat: 96 },
+      ],
+    },
+    Eczane: {
+      ad: "Eczane",
+      ikon: "💊",
+      sablonlar: [
+        { baslik: "Soğuk Zincir Aşı & İnsülin Miat Kontrolü", aciklama: "2–8°C buzdolaplarındaki kritik ilaçların son kullanma tarihi ve ısı logu denetimi.", oncelik: "KRITIK", saat: 24 },
+        { baslik: "Yoğun Bakım İlaç & Tıbbi Sarf Tedariki", aciklama: "Günlük YBÜ parenteral beslenme ve serum stok ikmal teslimatı.", oncelik: "YUKSEK", saat: 36 },
+        { baslik: "Narkotik İlaç Kilitli Dolap Sayımı", aciklama: "Kırmızı/yeşil reçeteli ilaçların vardiya devir mutabakatı.", oncelik: "YUKSEK", saat: 24 },
+        { baslik: "Poliklinik Sarf Malzeme Stok Güncellemesi", aciklama: "Enjektör, eldiven ve gazlı bez kritik eşik altı sipariş talebi.", oncelik: "ORTA", saat: 72 },
+      ],
+    },
+    Tesis: {
+      ad: "Tesis",
+      ikon: "⚡",
+      sablonlar: [
+        { baslik: "Acil Jeneratör Yük Testi ve Yakıt Kontrolü", aciklama: "Elektrik kesintisinde 10 sn içinde devreye girme testi ve akü voltaj ölçümü.", oncelik: "KRITIK", saat: 24 },
+        { baslik: "Ameliyathane HEPA Filtre & Basınç Dengesi", aciklama: "Pozitif basınç farkı ölçümü ve klima santrali bakım kaydı.", oncelik: "YUKSEK", saat: 48 },
+        { baslik: "Medikal Gaz (Oksijen) Hattı Basınç Denetimi", aciklama: "Merkezi oksijen tankı ve kat manifold vanalarının sızdırmazlık kontrolü.", oncelik: "KRITIK", saat: 18 },
+        { baslik: "B Blok Aydınlatma & Pano Termografik Kontrol", aciklama: "Elektrik dağıtım panolarında aşırı ısınma taraması.", oncelik: "ORTA", saat: 96 },
+      ],
+    },
+    Destek: {
+      ad: "Destek",
+      ikon: "🧹",
+      sablonlar: [
+        { baslik: "Ameliyathane Vaka Sonrası Terminal Temizlik", aciklama: "Enfeksiyon kontrol protokolüne uygun yüzey dezenfeksiyonu ve oda hazırlığı.", oncelik: "YUKSEK", saat: 12 },
+        { baslik: "Tıbbi Atık Toplama ve Geçici Depo Transferi", aciklama: "Kırmızı poşet ve kesici-delici kutuların tartım ve lisanslı transfer kaydı.", oncelik: "YUKSEK", saat: 24 },
+        { baslik: "İzolasyon Odası Negatif Basınç & Alan Hazırlığı", aciklama: "Yeni hasta kabulü öncesi izolasyon odası ekipman ve hijyen onayı.", oncelik: "ORTA", saat: 24 },
+        { baslik: "Poliklinik Bekleme Alanı Dezenfeksiyon Turu", aciklama: "Ortak temas yüzeylerinin periyodik hijyen kontrolü.", oncelik: "DUSUK", saat: 48 },
+      ],
+    },
+  };
+
+  function birimAyristir(baslik) {
+    const eslesme = /^\[([^\]]+)\]\s*(.*)$/.exec(baslik || "");
+    if (eslesme && HASTANE_BIRIMLERI[eslesme[1]]) {
+      return { birim: eslesme[1], temizBaslik: eslesme[2] || baslik };
+    }
+    return { birim: null, temizBaslik: baslik || "" };
+  }
+
+  function korumaliEtiketliMi(g) {
+    return String(g?.aciklama || "").includes("[KORUMALI]") || String(g?.baslik || "").includes("[KORUMALI]");
+  }
+
+  function korumaliMi(g) {
+    if (g?.durum === "IPTAL_EDILDI") return false;
+    return korumaliEtiketliMi(g) || (g?.oncelik === "KRITIK" && g?.durum === "DEVAM_EDIYOR");
+  }
+
+  function aciklamaTemizle(aciklama) {
+    return String(aciklama || "").replace(/\[KORUMALI\]\s*/g, "").trim();
+  }
+
+  const COP_KUTUSU_ANAHTAR = "medops_cop_kutusu_v1";
+
+  function copKutusunuOku() {
+    try {
+      const ham = localStorage.getItem(COP_KUTUSU_ANAHTAR);
+      const liste = ham ? JSON.parse(ham) : [];
+      return Array.isArray(liste) ? liste : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function copKutusunuKaydet(liste) {
+    try {
+      localStorage.setItem(COP_KUTUSU_ANAHTAR, JSON.stringify(liste.slice(0, 60)));
+    } catch {}
+    const rozet = document.getElementById("sekme-rozet-silinenler");
+    if (rozet) rozet.textContent = liste.length;
+  }
+
+  function copKutusunaEkle(gorev, izId = "") {
+    if (!gorev) return;
+    const liste = copKutusunuOku();
+    liste.unshift({
+      copId: `cop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      silinmeZamani: new Date().toISOString(),
+      izId,
+      gorev,
+    });
+    copKutusunuKaydet(liste);
+    copKutusunuCiz();
+  }
+
+  function copKutusunuCiz() {
+    const alan = document.getElementById("silinenler-izgara");
+    const liste = copKutusunuOku();
+    const rozet = document.getElementById("sekme-rozet-silinenler");
+    if (rozet) rozet.textContent = liste.length;
+    if (!alan) return;
+
+    if (!liste.length) {
+      alan.innerHTML = `<div class="bos-sutun">Çöp kutusu boş. Silinen iş emirleri burada görünür ve tek tıkla geri yüklenebilir.</div>`;
+      return;
+    }
+
+    alan.innerHTML = liste
+      .map((kayit) => {
+        const g = kayit.gorev || {};
+        const { birim, temizBaslik } = birimAyristir(g.baslik);
+        return `
+          <article class="gorev-karti">
+            <div class="kart-ust-satir">
+              <div class="kart-ust-sol">
+                <span class="uuid-tag">#${htmlKacis(String(g.id || "").slice(0, 8))}</span>
+                ${birimRozetiOlustur(birim)}
+              </div>
+              <div class="kart-ust-sag">
+                ${durumRozetiOlustur(g.durum || "BEKLEMEDE")}
+                ${oncelikRozetiOlustur(g.oncelik || "ORTA")}
+              </div>
+            </div>
+            <h3 class="gorev-baslik">${htmlKacis(temizBaslik)}</h3>
+            <p class="gorev-aciklama">${htmlKacis(aciklamaTemizle(g.aciklama) || "Açıklama girilmemiş.")}</p>
+            <div class="kart-alt-meta">
+              <span>Silinme: ${htmlKacis(tarihBicimle(kayit.silinmeZamani))}</span>
+              ${kayit.izId ? `<span>${htmlKacis(kayit.izId)}</span>` : ""}
+            </div>
+            <div class="gorev-butonlar">
+              <button type="button" class="btn btn-emerald btn-sm" data-cop-geri="${htmlKacis(kayit.copId)}">Geri Yükle</button>
+              <button type="button" class="btn btn-rose btn-sm" data-cop-kaldir="${htmlKacis(kayit.copId)}">Kalıcı Kaldır</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  async function silinenGoreviGeriYukle(copId) {
+    const liste = copKutusunuOku();
+    const kayit = liste.find((x) => x.copId === copId);
+    if (!kayit || !kayit.gorev) return;
+    const g = kayit.gorev;
+
+    let bitisIso = g.bitis_tarihi;
+    if (!bitisIso || new Date(bitisIso).getTime() <= Date.now() + 60000) {
+      bitisIso = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
+    }
+
+    const res = await istekGonder("/api/v1/gorevler", {
+      method: "POST",
+      body: {
+        baslik: g.baslik,
+        aciklama: g.aciklama || "",
+        oncelik: g.oncelik || "ORTA",
+        bitis_tarihi: bitisIso,
+      },
+    });
+
+    if (res.basarili && res.veri) {
+      const yeniId = res.veri.id;
+      if (g.durum === "DEVAM_EDIYOR") {
+        await istekGonder(`/api/v1/gorevler/${yeniId}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } }, true);
+      } else if (g.durum === "TAMAMLANDI") {
+        await istekGonder(`/api/v1/gorevler/${yeniId}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } }, true);
+        await istekGonder(`/api/v1/gorevler/${yeniId}/durum`, { method: "PATCH", body: { yeni_durum: "TAMAMLANDI" } }, true);
+      } else if (g.durum === "IPTAL_EDILDI") {
+        await istekGonder(`/api/v1/gorevler/${yeniId}/durum`, { method: "PATCH", body: { yeni_durum: "IPTAL_EDILDI" } }, true);
+      }
+      const kalan = liste.filter((x) => x.copId !== copId);
+      copKutusunuKaydet(kalan);
+      copKutusunuCiz();
+      await gorevleriYukle(false);
+      bildirimGoster("İş Emri Geri Yüklendi", `"${birimAyristir(g.baslik).temizBaslik}" panoya geri alındı.`, "ok", res.izId);
+    } else {
+      bildirimGoster("Geri Yükleme Başarısız", res.veri?.mesaj || "Kayıt geri yüklenemedi.", "err", res.izId);
+    }
+  }
+
+  function birimRozetiOlustur(birim) {
+    if (!birim || !HASTANE_BIRIMLERI[birim]) return "";
+    const b = HASTANE_BIRIMLERI[birim];
+    return `<span class="birim-rozet birim-${htmlKacis(birim)}">${htmlKacis(b.ad)}</span>`;
+  }
+
+  function durumAdimlariOlustur(durum) {
+    if (durum === "IPTAL_EDILDI") {
+      return `<div class="durum-adimlari"><span class="adim-oge">Beklemede</span><span class="adim-ok">›</span><span class="adim-oge iptal">✕ İptal Edildi (Terminal)</span></div>`;
+    }
+    const s1 = durum === "BEKLEMEDE" ? "aktif" : "gecti";
+    const s2 = durum === "DEVAM_EDIYOR" ? "aktif" : durum === "TAMAMLANDI" ? "gecti" : "";
+    const s3 = durum === "TAMAMLANDI" ? "gecti aktif" : "";
+    const l1 = durum === "BEKLEMEDE" ? "● Beklemede" : "✓ Beklemede";
+    const l2 = durum === "DEVAM_EDIYOR" ? "● Devam Ediyor" : durum === "TAMAMLANDI" ? "✓ Devam Ediyor" : "Devam Ediyor";
+    const l3 = durum === "TAMAMLANDI" ? "✓ Tamamlandı" : "Tamamlandı";
+    return `
+      <div class="durum-adimlari">
+        <span class="adim-oge ${s1}">${l1}</span>
+        <span class="adim-ok">›</span>
+        <span class="adim-oge ${s2}">${l2}</span>
+        <span class="adim-ok">›</span>
+        <span class="adim-oge ${s3}">${l3}</span>
+      </div>
+    `;
+  }
+
+  function sayfaBasliginiGuncelle() {
+    const baslikEl = document.getElementById("aktif-gorunum-baslik");
+    const altEl = document.getElementById("aktif-gorunum-alt");
+    if (!baslikEl || !altEl) return;
+
+    const sekme = kokpitDurumu.aktifSekme;
+    if (sekme === "operasyon") {
+      const b = kokpitDurumu.seciliBirim ? HASTANE_BIRIMLERI[kokpitDurumu.seciliBirim] : null;
+      baslikEl.textContent = b ? `İş Emirleri — ${b.ad}` : "İş Emirleri — Tüm Birimler";
+      altEl.textContent = b
+        ? `${b.ad} birimine ait aktif, bekleyen ve tamamlanmış hastane iş emirleri`
+        : "Hastane klinik ve teknik operasyon iş emri yönetimi";
+    } else if (sekme === "akis") {
+      baslikEl.textContent = "Katman Akışı & Trace İzleyici";
+      altEl.textContent = "Canlı 4 halkalı Clean Architecture akışı, TR-... iz kodları ve Domain kural testleri";
+    } else if (sekme === "kurallar") {
+      baslikEl.textContent = "Domain İş Kuralları & 4×4 Durum Matrisi";
+      altEl.textContent = "Durum geçiş kuralları, kilit ve silme koruması doğrulama laboratuvarı";
+    } else if (sekme === "mimari") {
+      baslikEl.textContent = "Clean Architecture, SOLID & AST Denetimi";
+      altEl.textContent = "Bağımlılık yönü analizi, SOLID kod eşleştirmesi ve salt okunur kaynak okuyucu";
+    } else if (sekme === "loglar") {
+      baslikEl.textContent = "HTTP / JSON İzler & Depo Karşılaştırma";
+      altEl.textContent = "SQLite ve In-Memory adaptör geçişi ile tüm istek/yanıt kayıtları";
+    }
+  }
+
+  function birimSayaclariniGuncelle() {
+    const tumu = kokpitDurumu.tumGorevler || [];
+    const elTumu = document.getElementById("birim-say-tumu");
+    if (elTumu) elTumu.textContent = tumu.length;
+    Object.keys(HASTANE_BIRIMLERI).forEach((birimKey) => {
+      const el = document.getElementById(`birim-say-${birimKey}`);
+      if (el) {
+        el.textContent = tumu.filter((g) => birimAyristir(g.baslik).birim === birimKey).length;
+      }
+    });
+  }
+
+  function sablonListesiniDoldur(birimKey) {
+    const select = document.getElementById("form-sablon");
+    if (!select) return;
+    const b = HASTANE_BIRIMLERI[birimKey] || HASTANE_BIRIMLERI.Biyomedikal;
+    select.innerHTML =
+      `<option value="">— ${htmlKacis(b.ad)} standart iş emri seçin —</option>` +
+      b.sablonlar
+        .map((s, idx) => `<option value="${idx}">[${htmlKacis(s.oncelik)}] ${htmlKacis(s.baslik)}</option>`)
+        .join("");
+  }
 
   function htmlKacis(metin) {
     if (metin === null || metin === undefined) return "";
@@ -63,23 +344,44 @@
     return `<span class="rozet ${siniflar[durum] || "info"}">${htmlKacis(durum)}</span>`;
   }
 
+  function uyariModaliKapat() {
+    const modal = document.getElementById("uyari-modal");
+    if (modal) modal.classList.remove("acik");
+  }
+
   function bildirimGoster(baslik, mesaj, tip = "info", izEtiketi = "") {
+    if (tip === "err") {
+      const modal = document.getElementById("uyari-modal");
+      if (modal) {
+        document.getElementById("uyari-modal-baslik").textContent = baslik;
+        document.getElementById("uyari-modal-mesaj").textContent = mesaj;
+        const traceEl = document.getElementById("uyari-modal-trace");
+        if (traceEl) {
+          traceEl.textContent = izEtiketi || "DOMAIN_KURALI";
+          traceEl.style.display = izEtiketi ? "inline-block" : "none";
+        }
+        modal.classList.add("acik");
+        return;
+      }
+    }
+
     const yigin = document.getElementById("bildirim-yigini");
+    yigin.innerHTML = "";
     const kart = document.createElement("div");
     kart.className = `bildirim-kart ${tip}`;
     kart.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <strong style="font-size:12px">${htmlKacis(baslik)}</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <strong style="font-size:14px">${htmlKacis(baslik)}</strong>
         ${izEtiketi ? `<span class="uuid-tag">${htmlKacis(izEtiketi)}</span>` : ""}
       </div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">${htmlKacis(mesaj)}</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:4px">${htmlKacis(mesaj)}</div>
     `;
     yigin.prepend(kart);
     setTimeout(() => {
       kart.style.opacity = "0";
       kart.style.transition = "opacity 0.2s ease";
       setTimeout(() => kart.remove(), 220);
-    }, 4400);
+    }, 3800);
   }
 
   async function istekGonder(yol, secenekler = {}, pasif = false) {
@@ -147,6 +449,29 @@
     const httpRozet = document.getElementById("akis-http-rozet");
     httpRozet.className = `rozet ${iz.basarili ? "ok" : "err"}`;
     httpRozet.textContent = `HTTP ${iz.durumKodu}${iz.domainHataKodu ? ` · ${iz.domainHataKodu}` : ""}`;
+
+    const kisayolKod = document.getElementById("kisayol-iz-kod");
+    const kisayolNokta = document.getElementById("kisayol-iz-nokta");
+    const navHttp = document.getElementById("nav-son-http");
+    if (kisayolKod) kisayolKod.textContent = `${iz.izId} · HTTP ${iz.durumKodu}`;
+    if (kisayolNokta) kisayolNokta.classList.toggle("hata", !iz.basarili);
+    if (navHttp) navHttp.textContent = `${iz.durumKodu}`;
+
+    // Ana İş Emri Panosundaki Kompakt Yatay Canlı 4 Katman Şeridini Güncelle
+    const panoSerit = document.getElementById("pano-canli-akis");
+    const panoOzet = document.getElementById("pano-akis-ozet");
+    const panoHttp = document.getElementById("pano-akis-http");
+    const panoTrace = document.getElementById("pano-akis-trace");
+    if (panoSerit) {
+      panoSerit.classList.remove("durum-ok", "durum-hata");
+      panoSerit.classList.add(iz.basarili ? "durum-ok" : "durum-hata");
+    }
+    if (panoOzet) panoOzet.textContent = `${iz.metot} ${iz.yol} → ${iz.useCase} (${iz.sureMs.toFixed(1)} ms)`;
+    if (panoHttp) {
+      panoHttp.className = `rozet ${iz.basarili ? "ok" : "err"}`;
+      panoHttp.textContent = `HTTP ${iz.durumKodu}${iz.domainHataKodu ? ` · ${iz.domainHataKodu}` : ""}`;
+    }
+    if (panoTrace) panoTrace.textContent = iz.izId;
 
     let zincir;
     if (iz.domainHataKodu) {
@@ -219,6 +544,15 @@
       kutu.classList.add(`durum-${zincir[i].durum}`);
       rozet.className = `rozet ${zincir[i].durum === "ok" ? "ok" : zincir[i].durum === "ihlal" ? "err" : "warn"}`;
       rozet.textContent = zincir[i].etiket;
+
+      const miniKutu = document.getElementById(`mini-halka-${i}`);
+      const miniDurum = document.getElementById(`mini-durum-${i}`);
+      if (miniKutu) {
+        miniKutu.className = `mini-halka ${zincir[i].durum}`;
+      }
+      if (miniDurum) {
+        miniDurum.textContent = zincir[i].etiket;
+      }
     }
 
     const istisnaKutu = document.getElementById("akis-istisna-alani");
@@ -255,6 +589,7 @@
     document.querySelectorAll(".sekme-paneli").forEach((panel) => {
       panel.classList.toggle("aktif", panel.id === `sekme-${sekmeAdi}`);
     });
+    sayfaBasliginiGuncelle();
 
     if (sekmeAdi === "kurallar") {
       fsmSayilariniGuncelle();
@@ -279,7 +614,10 @@
     document.getElementById("ust-depo-sinifi").textContent = `(${s.depo_sinifi || "SqliteGorevRepository"})`;
     document.getElementById("ust-istek-sayisi").textContent = s.toplam_istek;
     document.getElementById("ust-ihlal-sayisi").textContent = s.domain_ihlal_sayisi;
-    document.getElementById("ust-calisma-suresi").textContent = `Uptime: ${Math.round(s.calisma_suresi_sn)}s`;
+    document.getElementById("ust-calisma-suresi").textContent = `${Math.round(s.calisma_suresi_sn)}s`;
+
+    const solDepo = document.getElementById("sol-depo-etiket");
+    if (solDepo) solDepo.textContent = s.aktif_repository === "memory" ? "In-Memory" : "SQLite";
 
     document.getElementById("dip-sqlite-btn").classList.toggle("aktif", s.aktif_repository === "sqlite");
     document.getElementById("dip-memory-btn").classList.toggle("aktif", s.aktif_repository === "memory");
@@ -340,7 +678,14 @@
       kokpitDurumu.gorunenGorevler = kokpitDurumu.tumGorevler;
     }
 
+    if (kokpitDurumu.seciliBirim) {
+      kokpitDurumu.gorunenGorevler = kokpitDurumu.gorunenGorevler.filter(
+        (g) => birimAyristir(g.baslik).birim === kokpitDurumu.seciliBirim
+      );
+    }
+
     kpiSayaclariniGuncelle();
+    birimSayaclariniGuncelle();
     kanbanVeListeCiz();
     fsmSayilariniGuncelle();
     if (kokpitDurumu.cekmeceGorevId) {
@@ -363,13 +708,13 @@
   function gorevKartButonlari(g) {
     const parcalar = [];
     if (g.izinli_gecisler.includes("DEVAM_EDIYOR")) {
-      parcalar.push(`<button type="button" class="btn btn-cyan btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="DEVAM_EDIYOR">Başlat</button>`);
+      parcalar.push(`<button type="button" class="btn btn-cyan btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="DEVAM_EDIYOR">İşleme Al (Başlat)</button>`);
     }
     if (g.izinli_gecisler.includes("TAMAMLANDI")) {
       parcalar.push(`<button type="button" class="btn btn-emerald btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="TAMAMLANDI">Tamamla</button>`);
     }
     if (g.izinli_gecisler.includes("BEKLEMEDE")) {
-      parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="BEKLEMEDE">Beklet</button>`);
+      parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="BEKLEMEDE">Beklemeye Al</button>`);
     }
     if (g.izinli_gecisler.includes("IPTAL_EDILDI")) {
       parcalar.push(`<button type="button" class="btn btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="IPTAL_EDILDI">İptal</button>`);
@@ -386,48 +731,67 @@
     }
 
     parcalar.push(`<button type="button" class="btn btn-sm" data-islem="duzenle" data-id="${htmlKacis(g.id)}">Düzenle</button>`);
-    const silYazi = g.oncelik === "KRITIK" && g.durum === "DEVAM_EDIYOR" ? "Silmeyi Dene (400)" : "Sil";
+    const silYazi = korumaliMi(g) ? "Silmeyi Dene (400)" : "Sil";
     parcalar.push(`<button type="button" class="btn btn-rose btn-sm" data-islem="sil" data-id="${htmlKacis(g.id)}">${silYazi}</button>`);
 
     return parcalar.join("");
   }
 
   function kanbanVeListeCiz() {
+    const aktifDurumFiltre = document.getElementById("filtre-durum").value;
     const sutunlar = {
-      BEKLEMEDE: { kutu: document.getElementById("sutun-beklemede"), sayac: document.getElementById("sutun-say-beklemede") },
-      DEVAM_EDIYOR: { kutu: document.getElementById("sutun-devam"), sayac: document.getElementById("sutun-say-devam") },
-      TAMAMLANDI: { kutu: document.getElementById("sutun-tamamlandi"), sayac: document.getElementById("sutun-say-tamamlandi") },
-      IPTAL_EDILDI: { kutu: document.getElementById("sutun-iptal"), sayac: document.getElementById("sutun-say-iptal") },
+      DEVAM_EDIYOR: { bolum: document.getElementById("bolum-devam"), kutu: document.getElementById("sutun-devam"), sayac: document.getElementById("sutun-say-devam") },
+      BEKLEMEDE: { bolum: document.getElementById("bolum-beklemede"), kutu: document.getElementById("sutun-beklemede"), sayac: document.getElementById("sutun-say-beklemede") },
+      TAMAMLANDI: { bolum: document.getElementById("bolum-tamamlandi"), kutu: document.getElementById("sutun-tamamlandi"), sayac: document.getElementById("sutun-say-tamamlandi") },
+      IPTAL_EDILDI: { bolum: document.getElementById("bolum-iptal"), kutu: document.getElementById("sutun-iptal"), sayac: document.getElementById("sutun-say-iptal") },
     };
 
     Object.keys(sutunlar).forEach((d) => {
       const gorevler = kokpitDurumu.gorunenGorevler.filter((g) => g.durum === d);
       sutunlar[d].sayac.textContent = gorevler.length;
+      if (sutunlar[d].bolum) {
+        const gizle = Boolean(aktifDurumFiltre) && aktifDurumFiltre !== d;
+        sutunlar[d].bolum.style.display = gizle ? "none" : "block";
+      }
       if (!gorevler.length) {
-        sutunlar[d].kutu.innerHTML = `<div class="bos-sutun">Görev yok</div>`;
+        sutunlar[d].kutu.innerHTML = `<div class="bos-sutun">Bu durumda kayıtlı iş emri bulunmuyor.</div>`;
         return;
       }
 
       sutunlar[d].kutu.innerHTML = gorevler
         .map((g) => {
+          const { birim, temizBaslik } = birimAyristir(g.baslik);
           const koruma =
             g.durum === "TAMAMLANDI"
-              ? `<span class="rozet ok">KİLİTLİ</span>`
-              : g.oncelik === "KRITIK" && g.durum === "DEVAM_EDIYOR"
+              ? `${korumaliEtiketliMi(g) ? `<span class="rozet err">KORUMALI</span>` : ""}<span class="rozet ok">KİLİTLİ</span>`
+              : g.durum === "IPTAL_EDILDI"
+              ? `<span class="rozet err">TERMİNAL</span>`
+              : korumaliMi(g)
               ? `<span class="rozet err">KORUMALI</span>`
               : "";
           return `
             <article class="gorev-karti">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
-                <span class="uuid-tag">#${htmlKacis(g.id.slice(0, 8))}</span>
-                <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+              <div class="kart-ust-satir">
+                <div class="kart-ust-sol">
+                  <span class="uuid-tag">#${htmlKacis(g.id.slice(0, 8))}</span>
+                  ${birimRozetiOlustur(birim)}
+                </div>
+                <div class="kart-ust-sag">
                   ${koruma}
                   ${oncelikRozetiOlustur(g.oncelik)}
                 </div>
               </div>
-              <h3 class="gorev-baslik" data-islem="detay" data-id="${htmlKacis(g.id)}">${htmlKacis(g.baslik)}</h3>
-              <p class="gorev-aciklama">${htmlKacis(g.aciklama || "Açıklama girilmemiş.")}</p>
-              <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim)">Bitiş: ${htmlKacis(tarihBicimle(g.bitis_tarihi))}</div>
+              <h3 class="gorev-baslik" data-islem="detay" data-id="${htmlKacis(g.id)}">${htmlKacis(temizBaslik)}</h3>
+              <p class="gorev-aciklama">${htmlKacis(aciklamaTemizle(g.aciklama) || "Açıklama girilmemiş.")}</p>
+              ${durumAdimlariOlustur(g.durum)}
+              <div class="kart-alt-meta">
+                <span>Hedef Bitiş: ${htmlKacis(tarihBicimle(g.bitis_tarihi))}</span>
+                ${
+                  korumaliMi(g)
+                    ? `<span class="silme-durum silinemez">Silinemez (Korumalı)</span>`
+                    : `<span class="silme-durum silinebilir">Silinebilir</span>`
+                }
+              </div>
               <div class="gorev-butonlar">${gorevKartButonlari(g)}</div>
             </article>
           `;
@@ -437,24 +801,28 @@
 
     const govde = document.getElementById("liste-govde");
     if (!kokpitDurumu.gorunenGorevler.length) {
-      govde.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:24px">Henüz görev yok. Üst bardan "5 Örnek Görev Yükle" veya demo senaryolarını çalıştırabilirsiniz.</td></tr>`;
+      govde.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:24px">Kayıtlı iş emri yok. Üst çubuktan "+ Yeni İş Emri" veya "5 Örnek İş Emri" kullanabilirsiniz.</td></tr>`;
     } else {
       govde.innerHTML = kokpitDurumu.gorunenGorevler
-        .map(
-          (g) => `
+        .map((g) => {
+          const { birim, temizBaslik } = birimAyristir(g.baslik);
+          return `
           <tr>
             <td><span class="uuid-tag">#${htmlKacis(g.id.slice(0, 8))}</span></td>
             <td>
-              <strong style="cursor:pointer" data-islem="detay" data-id="${htmlKacis(g.id)}">${htmlKacis(g.baslik)}</strong>
-              <div style="font-size:11px;color:var(--text-muted)">${htmlKacis(g.aciklama || "—")}</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px">
+                ${birimRozetiOlustur(birim)}
+                <strong style="cursor:pointer" data-islem="detay" data-id="${htmlKacis(g.id)}">${htmlKacis(temizBaslik)}</strong>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-muted)">${htmlKacis(aciklamaTemizle(g.aciklama) || "—")}</div>
             </td>
             <td>${durumRozetiOlustur(g.durum)}</td>
             <td>${oncelikRozetiOlustur(g.oncelik)}</td>
-            <td style="font-family:var(--font-mono);font-size:11px">${htmlKacis(tarihBicimle(g.bitis_tarihi))}</td>
+            <td style="font-family:var(--font-mono);font-size:11.5px">${htmlKacis(tarihBicimle(g.bitis_tarihi))}</td>
             <td><div style="display:flex;gap:4px;flex-wrap:wrap">${gorevKartButonlari(g)}</div></td>
           </tr>
-        `
-        )
+        `;
+        })
         .join("");
     }
   }
@@ -468,14 +836,14 @@
       const iz = await istekGonder("/api/v1/gorevler", {
         method: "POST",
         body: {
-          baslik: "Demo: Katman Akışı Doğrulaması",
-          aciklama: "Presentation -> Application -> Domain -> Infrastructure tam başarı kanıtı.",
+          baslik: "[Biyomedikal] Defibrilatör Periyodik Kalibrasyon Onayı",
+          aciklama: "Acil servis defibrilatör cihazının 6 aylık enerji çıkış testi ve teknik onay kaydı.",
           oncelik: "YUKSEK",
           bitis_tarihi: yarin,
         },
       });
       if (iz.basarili) {
-        bildirimGoster("Demo 1 Başarılı (HTTP 201)", "Geçerli görev tüm katmanları geçip kaydedildi.", "ok", iz.izId);
+        bildirimGoster("Senaryo 1 Başarılı (HTTP 201)", "Hastane iş emri 4 katmandan geçerek kaydedildi.", "ok", iz.izId);
         await gorevleriYukle(true);
       }
       return;
@@ -485,14 +853,14 @@
       const iz = await istekGonder("/api/v1/gorevler", {
         method: "POST",
         body: {
-          baslik: "Demo: Geçmiş Bitiş Tarihi Denemesi",
-          aciklama: "BitisTarihi değer nesnesi geçmiş zamanı reddeder.",
+          baslik: "[Tesis] Acil Jeneratör Geçmiş Tarihli Kayıt Denemesi",
+          aciklama: "BitisTarihi değer nesnesi geçmiş zamana iş emri açılmasını reddeder.",
           oncelik: "ORTA",
           bitis_tarihi: gecmis,
         },
       });
       bildirimGoster(
-        `Demo 5: Domain Engelledi (HTTP ${iz.durumKodu})`,
+        `Senaryo 5: Domain Engelledi (HTTP ${iz.durumKodu})`,
         iz.veri?.mesaj || "Geçmiş tarih reddedildi.",
         "err",
         iz.izId
@@ -503,7 +871,7 @@
     if (demoTipi === "sicrama_400") {
       const gecici = await istekGonder("/api/v1/gorevler", {
         method: "POST",
-        body: { baslik: "Demo Geçiş Testi Görevi", oncelik: "ORTA", bitis_tarihi: yarin },
+        body: { baslik: "[Sterilizasyon] Otoklav Çevrim Doğrulama Talebi", oncelik: "ORTA", bitis_tarihi: yarin },
       }, true);
       const id = gecici.veri.id;
       const iz = await istekGonder(`/api/v1/gorevler/${id}/durum`, {
@@ -512,7 +880,7 @@
       });
       await istekGonder(`/api/v1/gorevler/${id}`, { method: "DELETE" }, true);
       bildirimGoster(
-        `Demo 2: Durum Makinesi Engelledi (HTTP ${iz.durumKodu})`,
+        `Senaryo 2: Durum Makinesi Engelledi (HTTP ${iz.durumKodu})`,
         iz.veri?.mesaj || "BEKLEMEDE doğrudan TAMAMLANDI olamaz.",
         "err",
         iz.izId
@@ -523,7 +891,7 @@
     if (demoTipi === "kilit_400") {
       const gecici = await istekGonder("/api/v1/gorevler", {
         method: "POST",
-        body: { baslik: "Demo Kilit Testi Görevi", oncelik: "YUKSEK", bitis_tarihi: yarin },
+        body: { baslik: "[Eczane] Soğuk Zincir İlaç Miat Denetimi", oncelik: "YUKSEK", bitis_tarihi: yarin },
       }, true);
       const id = gecici.veri.id;
       await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } }, true);
@@ -531,12 +899,12 @@
 
       const iz = await istekGonder(`/api/v1/gorevler/${id}`, {
         method: "PUT",
-        body: { baslik: "Kilitli Görevi Zorla Değiştir" },
+        body: { baslik: "[Eczane] Kilitli Kaydı Zorla Değiştir" },
       });
       await istekGonder(`/api/v1/gorevler/${id}`, { method: "DELETE" }, true);
       bildirimGoster(
-        `Demo 3: Kilit Kuralı Devrede (HTTP ${iz.durumKodu})`,
-        iz.veri?.mesaj || "Tamamlanmış görev salt okunurdur.",
+        `Senaryo 3: Kilit Kuralı Devrede (HTTP ${iz.durumKodu})`,
+        iz.veri?.mesaj || "Tamamlanmış iş emri salt okunurdur.",
         "err",
         iz.izId
       );
@@ -546,7 +914,7 @@
     if (demoTipi === "kritik_sil_400") {
       const gecici = await istekGonder("/api/v1/gorevler", {
         method: "POST",
-        body: { baslik: "Demo Kritik Koruma Görevi", oncelik: "KRITIK", bitis_tarihi: yarin },
+        body: { baslik: "[Biyomedikal] Yoğun Bakım Monitör Acil Arızası", oncelik: "KRITIK", bitis_tarihi: yarin },
       }, true);
       const id = gecici.veri.id;
       await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } }, true);
@@ -555,8 +923,8 @@
       await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "IPTAL_EDILDI" } }, true);
       await istekGonder(`/api/v1/gorevler/${id}`, { method: "DELETE" }, true);
       bildirimGoster(
-        `Demo 4: Kritik Silme Koruması (HTTP ${iz.durumKodu})`,
-        iz.veri?.mesaj || "KRITIK + DEVAM_EDIYOR görev silinemez.",
+        `Senaryo 4: Kritik Silme Koruması (HTTP ${iz.durumKodu})`,
+        iz.veri?.mesaj || "KRITIK + DEVAM_EDIYOR iş emri silinemez.",
         "err",
         iz.izId
       );
@@ -592,24 +960,33 @@
     const temizleSarici = document.getElementById("tarih-temizle-sarici");
     const temizleChk = document.getElementById("form-tarih-temizle");
 
+    const korumaSarici = document.getElementById("koruma-secim-sarici");
+    const birimSatir = document.getElementById("birim-sablon-satir");
+
     if (gorevId) {
       const g = kokpitDurumu.tumGorevler.find((x) => x.id === gorevId);
       if (!g) return;
-      document.getElementById("modal-baslik").textContent = "Görevi Düzenle";
+      document.getElementById("modal-baslik").textContent = "İş Emrini Düzenle";
       document.getElementById("form-gorev-id").value = g.id;
       document.getElementById("form-baslik").value = g.baslik;
-      document.getElementById("form-aciklama").value = g.aciklama || "";
+      document.getElementById("form-aciklama").value = aciklamaTemizle(g.aciklama);
       document.getElementById("form-oncelik").value = g.oncelik;
       document.getElementById("form-bitis").value = datetimeLocalFormatla(g.bitis_tarihi);
+      if (korumaSarici) korumaSarici.style.display = "none";
+      if (birimSatir) birimSatir.style.display = "none";
       temizleSarici.style.display = "flex";
       temizleChk.checked = false;
     } else {
-      document.getElementById("modal-baslik").textContent = "Yeni Görev Oluştur";
+      document.getElementById("modal-baslik").textContent = "Yeni İş Emri Oluştur";
       document.getElementById("form-gorev-id").value = "";
       document.getElementById("form-baslik").value = "";
       document.getElementById("form-aciklama").value = "";
       document.getElementById("form-oncelik").value = "ORTA";
       document.getElementById("form-bitis").value = "";
+      const korumaChk = document.getElementById("form-korumali");
+      if (korumaChk) korumaChk.checked = false;
+      if (korumaSarici) korumaSarici.style.display = "flex";
+      if (birimSatir) birimSatir.style.display = "grid";
       temizleSarici.style.display = "none";
       temizleChk.checked = false;
     }
@@ -624,8 +1001,17 @@
   async function gorevFormuGonder(e) {
     e.preventDefault();
     const id = document.getElementById("form-gorev-id").value.trim();
-    const baslik = document.getElementById("form-baslik").value;
-    const aciklama = document.getElementById("form-aciklama").value;
+    const seciliBirim = document.getElementById("form-birim")?.value || "";
+    let baslik = document.getElementById("form-baslik").value;
+    if (!id && seciliBirim && baslik.trim().length >= 3 && !/^\[[^\]]+\]/.test(baslik.trim())) {
+      baslik = `[${seciliBirim}] ${baslik.trim()}`;
+    }
+    const hamAciklama = aciklamaTemizle(document.getElementById("form-aciklama").value);
+    const mevcutKayit = id ? kokpitDurumu.tumGorevler.find((x) => x.id === id) : null;
+    const korumaliOlsun = id
+      ? korumaliEtiketliMi(mevcutKayit)
+      : Boolean(document.getElementById("form-korumali")?.checked);
+    const aciklama = korumaliOlsun ? `[KORUMALI] ${hamAciklama}`.trim() : hamAciklama;
     const oncelik = document.getElementById("form-oncelik").value;
     const hamBitis = document.getElementById("form-bitis").value;
     const bitisIso = hamBitis ? new Date(hamBitis).toISOString() : null;
@@ -677,7 +1063,7 @@
         ${oncelikRozetiOlustur(g.oncelik)}
       </div>
       <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12.5px">
-        ${htmlKacis(g.aciklama || "Açıklama girilmemiş.")}
+        ${htmlKacis(aciklamaTemizle(g.aciklama) || "Açıklama girilmemiş.")}
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap">${gorevKartButonlari(g)}</div>
       <div>
@@ -1248,67 +1634,139 @@
       baypasModuGuncelle(e.target.checked);
     });
 
-    const RASTGELE_GOREV_HAVUZU = [
-      { baslik: "JWT Yenileme Token Rotasyonu", aciklama: "Oturum güvenliği için kısa ömürlü erişim anahtarı ve yenileme mekanizması.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
-      { baslik: "SQLite İndeks Performans Analizi", aciklama: "Durum ve öncelik filtre sorgularında EXPLAIN QUERY PLAN optimizasyonu.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
-      { baslik: "Docker Çok Aşamalı İmaj Küçültme", aciklama: "Multi-stage build ile üretim konteyner boyutunu %45 azaltma çalışması.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
-      { baslik: "Eski XML Yapılandırma Okuyucusunu Kaldır", aciklama: "Artık kullanılmayan legacy ayar dosyasının kod tabanından temizlenmesi.", oncelik: "DUSUK", hedefDurum: "IPTAL_EDILDI" },
-      { baslik: "Rate Limiting Middleware Entegrasyonu", aciklama: "API uç noktalarında dakika bazlı istek sınırı koruması uygulanması.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
-      { baslik: "Domain Event Yayıncı Arayüzü Tasarla", aciklama: "Durum değişikliklerinde dış adaptörleri tetikleyecek soyut olay portu.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
-      { baslik: "Pydantic v2 Şema Doğrulama Refactoring", aciklama: "Sunum katmanı DTO dönüşümlerinin tip güvenliğinin artırılması.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
-      { baslik: "Swagger OpenAPI Örnek Yanıt Zenginleştirme", aciklama: "400 ve 422 hata şemalarının /docs ekranında detaylı belgelenmesi.", oncelik: "DUSUK", hedefDurum: "BEKLEMEDE" },
-      { baslik: "Ödeme Ağ Geçidi Zaman Aşımı Koruması", aciklama: "Harici servis yanıt vermediğinde circuit breaker devreye alınması.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
-      { baslik: "PostgreSQL Adaptörü Taslak Sözleşmesi", aciklama: "GorevRepositoryArayuzu için asyncpg tabanlı yeni depo adaptörü.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
-      { baslik: "GitHub Actions Test Paralelleştirme", aciklama: "CI hattında Pytest ve AST kontrollerinin süresini yarıya indirme.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
-      { baslik: "Kullanılmayan CSV Dışa Aktarım Prototipi", aciklama: "JSON raporlamaya geçildiği için eski CSV modülünün iptal edilmesi.", oncelik: "DUSUK", hedefDurum: "IPTAL_EDILDI" },
-      { baslik: "Audit Log Zaman Damgası UTC Standardı", aciklama: "Tüm aktivite kayıtlarının ISO-8601 UTC formatında saklanması.", oncelik: "YUKSEK", hedefDurum: "TAMAMLANDI" },
-      { baslik: "Kilitli Görev İstisna Test Matrisi", aciklama: "TAMAMLANDI ve IPTAL_EDILDI durumları için negatif API senaryoları.", oncelik: "ORTA", hedefDurum: "BEKLEMEDE" },
-      { baslik: "Canlı Bellek Sızıntısı Profilleme", aciklama: "In-Memory repository altında 10.000 görev ile stres testi koşumu.", oncelik: "KRITIK", hedefDurum: "DEVAM_EDIYOR" },
-      { baslik: "Türkçe Karakter Casefold Arama İyileştirmesi", aciklama: "İ/ı ve Ş/ş harflerinde büyük-küçük harf duyarsız arama doğrulaması.", oncelik: "ORTA", hedefDurum: "TAMAMLANDI" },
-      { baslik: "Eski Monolitik Servis Dosyasını Arşivle", aciklama: "Clean Architecture geçişi sonrası gereksiz kalan tek dosya kodun iptali.", oncelik: "DUSUK", hedefDurum: "IPTAL_EDILDI" },
-      { baslik: "Healthcheck Uç Noktası Gecikme Metriği", aciklama: "Docker HEALTHCHECK için DB ping süresinin yanıt gövdesine eklenmesi.", oncelik: "YUKSEK", hedefDurum: "BEKLEMEDE" },
-      { baslik: "Veri Göçü (Migration) Yedekleme Betiği", aciklama: "Şema güncellemesi öncesi otomatik SQLite anlık görüntüsü alınması.", oncelik: "KRITIK", hedefDurum: "BEKLEMEDE" },
-      { baslik: "Kanban Kart Erişilebilirlik (ARIA) Etiketleri", aciklama: "Klavye navigasyonu ve ekran okuyucu uyumluluk iyileştirmeleri.", oncelik: "DUSUK", hedefDurum: "TAMAMLANDI" },
-    ];
+    // Sol Hastane Birimi Menüsü Filtreleme (başka sekmedeyse otomatik İş Emri Panosuna döner)
+    const birimMenu = document.getElementById("birim-menu-listesi");
+    if (birimMenu) {
+      birimMenu.addEventListener("click", (e) => {
+        const oge = e.target.closest(".birim-oge");
+        if (!oge) return;
+        kokpitDurumu.seciliBirim = oge.dataset.birim || "";
+        birimMenu.querySelectorAll(".birim-oge").forEach((el) => el.classList.remove("aktif"));
+        oge.classList.add("aktif");
+        if (kokpitDurumu.aktifSekme !== "operasyon") {
+          sekmeGecisYap("operasyon");
+        } else {
+          sayfaBasliginiGuncelle();
+        }
+        gorevleriYukle(true);
+      });
+    }
+
+    // Üst Komut Çubuğu & Pano Akış Detay Kısayolları -> Katman Akışı & Trace sekmesine git
+    const izKisayol = document.getElementById("son-iz-kisayol-btn");
+    if (izKisayol) izKisayol.addEventListener("click", () => sekmeGecisYap("akis"));
+
+    const panoDetayBtn = document.getElementById("pano-akis-detay-btn");
+    if (panoDetayBtn) panoDetayBtn.addEventListener("click", () => sekmeGecisYap("akis"));
+
+    // Ortalı Kurumsal Uyarı Modalı Kapatma & Katman Akışına Gitme
+    const uyariModal = document.getElementById("uyari-modal");
+    const uyariKapat = document.getElementById("uyari-modal-kapat-btn");
+    const uyariAkis = document.getElementById("uyari-modal-akis-btn");
+    if (uyariKapat) uyariKapat.addEventListener("click", uyariModaliKapat);
+    if (uyariAkis) {
+      uyariAkis.addEventListener("click", () => {
+        uyariModaliKapat();
+        sekmeGecisYap("akis");
+      });
+    }
+    if (uyariModal) {
+      uyariModal.addEventListener("click", (e) => {
+        if (e.target === uyariModal) uyariModaliKapat();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") uyariModaliKapat();
+    });
+
+    // 5'li Durum Özet Kartlarıyla Hızlı Filtreleme
+    document.querySelectorAll(".ozet-kart[data-hizli-durum]").forEach((kart) => {
+      kart.addEventListener("click", () => {
+        const durum = kart.dataset.hizliDurum || "";
+        document.getElementById("filtre-durum").value = durum;
+        document.querySelectorAll(".ozet-kart").forEach((k) => k.classList.remove("aktif-filtre"));
+        kart.classList.add("aktif-filtre");
+        gorevleriYukle(true);
+      });
+    });
+
+    // Modal Operasyon Birimi -> Standart İş Emri Şablonu Otomatik Doldurma
+    const formBirim = document.getElementById("form-birim");
+    const formSablon = document.getElementById("form-sablon");
+    if (formBirim && formSablon) {
+      sablonListesiniDoldur(formBirim.value);
+      formBirim.addEventListener("change", () => sablonListesiniDoldur(formBirim.value));
+      formSablon.addEventListener("change", () => {
+        const idx = formSablon.value;
+        if (idx === "") return;
+        const b = HASTANE_BIRIMLERI[formBirim.value];
+        const s = b?.sablonlar?.[Number(idx)];
+        if (!s) return;
+        document.getElementById("form-baslik").value = s.baslik;
+        document.getElementById("form-aciklama").value = s.aciklama;
+        document.getElementById("form-oncelik").value = s.oncelik;
+        const korumaChk = document.getElementById("form-korumali");
+        if (korumaChk) korumaChk.checked = s.oncelik === "KRITIK";
+        const hedefTarih = new Date(Date.now() + (s.saat || 24) * 3600 * 1000);
+        document.getElementById("form-bitis").value = datetimeLocalFormatla(hedefTarih.toISOString());
+      });
+    }
 
     document.getElementById("ornek-veri-btn").addEventListener("click", async () => {
       const btn = document.getElementById("ornek-veri-btn");
       btn.disabled = true;
       try {
+        const durumlar = ["BEKLEMEDE", "DEVAM_EDIYOR", "TAMAMLANDI", "IPTAL_EDILDI", "BEKLEMEDE"];
+        const tumHavuz = [];
+        Object.entries(HASTANE_BIRIMLERI).forEach(([birimKey, birim]) => {
+          birim.sablonlar.forEach((s) => {
+            tumHavuz.push({
+              birim: birimKey,
+              baslik: `[${birimKey}] ${s.baslik}`,
+              aciklama: s.aciklama,
+              oncelik: s.oncelik,
+              saat: s.saat,
+            });
+          });
+        });
+
         const mevcutBasliklar = new Set((kokpitDurumu.tumGorevler || []).map((g) => g.baslik));
-        let adaylar = RASTGELE_GOREV_HAVUZU.filter((x) => !mevcutBasliklar.has(x.baslik));
-        if (adaylar.length < 5) adaylar = [...RASTGELE_GOREV_HAVUZU];
-        // Fisher-Yates karıştırma
+        let adaylar = tumHavuz.filter((x) => !mevcutBasliklar.has(x.baslik));
+        if (adaylar.length < 5) adaylar = [...tumHavuz];
         for (let i = adaylar.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [adaylar[i], adaylar[j]] = [adaylar[j], adaylar[i]];
         }
         const secilenler = adaylar.slice(0, 5);
-        const benzersizEtiket = Math.floor(100 + Math.random() * 900);
+        const benzersizKod = Math.floor(100 + Math.random() * 900);
         let eklenen = 0;
 
-        for (const item of secilenler) {
-          const gunFarki = 2 + Math.floor(Math.random() * 14);
-          const bitis = new Date(Date.now() + gunFarki * 86400 * 1000).toISOString();
-          const baslik = mevcutBasliklar.has(item.baslik) ? `${item.baslik} #${benzersizEtiket}` : item.baslik;
+        const korumaliIndeks = Math.floor(Math.random() * secilenler.length);
+        for (let i = 0; i < secilenler.length; i++) {
+          const item = secilenler[i];
+          const hedefDurum = item.oncelik === "KRITIK" && i === 1 ? "DEVAM_EDIYOR" : durumlar[i];
+          const korumaliOlsun = i === korumaliIndeks;
+          const aciklama = korumaliOlsun ? `[KORUMALI] ${item.aciklama}` : item.aciklama;
+          const bitis = new Date(Date.now() + (item.saat + Math.floor(Math.random() * 48)) * 3600 * 1000).toISOString();
+          const baslik = mevcutBasliklar.has(item.baslik) ? `${item.baslik} #${benzersizKod}` : item.baslik;
           const olustur = await istekGonder("/api/v1/gorevler", {
             method: "POST",
-            body: { baslik, aciklama: item.aciklama, oncelik: item.oncelik, bitis_tarihi: bitis },
+            body: { baslik, aciklama, oncelik: item.oncelik, bitis_tarihi: bitis },
           });
           if (olustur.basarili && olustur.veri) {
             eklenen++;
             const id = olustur.veri.id;
-            if (item.hedefDurum === "DEVAM_EDIYOR") {
+            if (hedefDurum === "DEVAM_EDIYOR") {
               await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } });
-            } else if (item.hedefDurum === "TAMAMLANDI") {
+            } else if (hedefDurum === "TAMAMLANDI") {
               await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } });
               await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "TAMAMLANDI" } });
-            } else if (item.hedefDurum === "IPTAL_EDILDI") {
+            } else if (hedefDurum === "IPTAL_EDILDI") {
               await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "IPTAL_EDILDI" } });
             }
           }
         }
-        bildirimGoster("Rastgele Görevler Eklendi", `${eklenen} yeni rastgele görev eklendi.`, "ok");
+        bildirimGoster("Hastane İş Emirleri Eklendi", `${eklenen} yeni rastgele hastane iş emri oluşturuldu.`, "ok");
         await gorevleriYukle(false);
       } finally {
         btn.disabled = false;
@@ -1318,29 +1776,50 @@
     document.getElementById("tumunu-sil-btn").addEventListener("click", async () => {
       const mevcutlar = kokpitDurumu.tumGorevler || [];
       if (!mevcutlar.length) {
-        bildirimGoster("Veritabanı Zaten Boş", "Silinecek görev bulunamadı.", "info");
+        bildirimGoster("Veritabanı Zaten Boş", "Silinecek iş emri bulunamadı.", "info");
         return;
       }
-      if (!window.confirm(`Toplam ${mevcutlar.length} görev silinsin mi?`)) return;
+      if (!window.confirm(`Toplam ${mevcutlar.length} iş emri için silme işlemi başlatılsın mı?\n(Korumalı ve Kritik Aktif kayıtlar Domain kuralı gereği korunacaktır.)`)) return;
       const btn = document.getElementById("tumunu-sil-btn");
       btn.disabled = true;
       try {
         let silinen = 0;
+        let korunan = 0;
+        let sonKorumaIz = "";
         for (const g of mevcutlar) {
-          if (g.oncelik === "KRITIK" && g.durum === "DEVAM_EDIYOR") {
-            await istekGonder(`/api/v1/gorevler/${g.id}/durum`, { method: "PATCH", body: { yeni_durum: "BEKLEMEDE" } });
-          }
           const res = await istekGonder(`/api/v1/gorevler/${g.id}`, { method: "DELETE" });
-          if (res.basarili) silinen++;
+          if (res.basarili) {
+            silinen++;
+            copKutusunaEkle(g, res.izId);
+          } else {
+            korunan++;
+            sonKorumaIz = res.izId || sonKorumaIz;
+          }
         }
-        bildirimGoster("Veritabanı Temizlendi", `${silinen} görev başarıyla silindi.`, "ok");
+        if (korunan > 0) {
+          bildirimGoster(
+            "Silme Koruması Devrede (HTTP 400)",
+            `${silinen} iş emri silindi. ${korunan} adet Korumalı / Kritik Aktif iş emri Domain kuralı gereği silinemedi ve korundu.`,
+            "err",
+            sonKorumaIz
+          );
+        } else {
+          bildirimGoster("Veritabanı Temizlendi", `${silinen} iş emri başarıyla silindi.`, "ok");
+        }
         await gorevleriYukle(false);
       } finally {
         btn.disabled = false;
       }
     });
 
-    document.getElementById("yeni-gorev-btn").addEventListener("click", () => gorevModalAc(null));
+    document.getElementById("yeni-gorev-btn").addEventListener("click", () => {
+      const birimSecici = document.getElementById("form-birim");
+      if (birimSecici) {
+        birimSecici.value = kokpitDurumu.seciliBirim || "Biyomedikal";
+        sablonListesiniDoldur(birimSecici.value);
+      }
+      gorevModalAc(null);
+    });
     document.getElementById("modal-kapat-btn").addEventListener("click", gorevModalKapat);
     document.getElementById("modal-iptal-btn").addEventListener("click", gorevModalKapat);
     document.getElementById("gorev-form").addEventListener("submit", gorevFormuGonder);
@@ -1365,12 +1844,21 @@
       clearTimeout(aramaZamanlayici);
       aramaZamanlayici = setTimeout(() => gorevleriYukle(true), 220);
     });
-    document.getElementById("filtre-durum").addEventListener("change", () => gorevleriYukle(true));
+    document.getElementById("filtre-durum").addEventListener("change", (e) => {
+      const secili = e.target.value || "";
+      document.querySelectorAll(".ozet-kart[data-hizli-durum]").forEach((k) => {
+        k.classList.toggle("aktif-filtre", (k.dataset.hizliDurum || "") === secili);
+      });
+      gorevleriYukle(true);
+    });
     document.getElementById("filtre-oncelik").addEventListener("change", () => gorevleriYukle(true));
     document.getElementById("filtre-temizle-btn").addEventListener("click", () => {
       document.getElementById("filtre-arama").value = "";
       document.getElementById("filtre-durum").value = "";
       document.getElementById("filtre-oncelik").value = "";
+      document.querySelectorAll(".ozet-kart[data-hizli-durum]").forEach((k) => {
+        k.classList.toggle("aktif-filtre", (k.dataset.hizliDurum || "") === "");
+      });
       gorevleriYukle(false);
     });
     document.getElementById("gorev-yenile-btn").addEventListener("click", () => gorevleriYukle(false));
@@ -1379,7 +1867,7 @@
       kokpitDurumu.gorunumModu = "kanban";
       document.getElementById("gorunum-kanban-btn").classList.add("aktif");
       document.getElementById("gorunum-liste-btn").classList.remove("aktif");
-      document.getElementById("kanban-alani").style.display = "grid";
+      document.getElementById("kanban-alani").style.display = "flex";
       document.getElementById("liste-alani").style.display = "none";
     });
     document.getElementById("gorunum-liste-btn").addEventListener("click", () => {
@@ -1478,9 +1966,11 @@
           });
           bildirimGoster(`Kilit Kuralı (${iz.domainHataKodu || iz.durumKodu})`, iz.veri?.mesaj || "Salt okunur.", "err", iz.izId);
         } else if (islem === "sil") {
+          const silinecek = (kokpitDurumu.tumGorevler || []).find((x) => x.id === id);
           const iz = await istekGonder(`/api/v1/gorevler/${encodeURIComponent(id)}`, { method: "DELETE" });
           if (iz.basarili) {
-            bildirimGoster("Görev Silindi", "Kayıt silindi.", "ok", iz.izId);
+            if (silinecek) copKutusunaEkle(silinecek, iz.izId);
+            bildirimGoster("İş Emri Silindi", "Kayıt Çöp Kutusuna taşındı (geri yüklenebilir).", "ok", iz.izId);
             await gorevleriYukle(false);
           } else {
             bildirimGoster(`Domain Koruması (${iz.domainHataKodu || iz.durumKodu})`, iz.veri?.mesaj || "Silinemedi.", "err", iz.izId);
@@ -1521,13 +2011,110 @@
       if (izRow) {
         kokpitDurumu.seciliIzId = izRow.dataset.izSec;
         logKonsoluCiz();
+        return;
+      }
+
+      const geriBtn = e.target.closest("[data-cop-geri]");
+      if (geriBtn) {
+        await silinenGoreviGeriYukle(geriBtn.dataset.copGeri);
+        return;
+      }
+
+      const kaldirBtn = e.target.closest("[data-cop-kaldir]");
+      if (kaldirBtn) {
+        const kalan = copKutusunuOku().filter((x) => x.copId !== kaldirBtn.dataset.copKaldir);
+        copKutusunuKaydet(kalan);
+        copKutusunuCiz();
+        bildirimGoster("Kalıcı Kaldırıldı", "Kayıt çöp kutusundan temizlendi.", "info");
       }
     });
+
+    const copBosaltBtn = document.getElementById("cop-bosalt-btn");
+    if (copBosaltBtn) {
+      copBosaltBtn.addEventListener("click", () => {
+        if (!copKutusunuOku().length) return;
+        if (!window.confirm("Çöp kutusundaki tüm kayıtlar kalıcı olarak temizlensin mi?")) return;
+        copKutusunuKaydet([]);
+        copKutusunuCiz();
+        bildirimGoster("Çöp Kutusu Boşaltıldı", "Tüm silinen kayıtlar temizlendi.", "info");
+      });
+    }
+  }
+
+  const ESKI_YAZILIM_BASLIKLARI = new Set([
+    "JWT Yenileme Token Rotasyonu",
+    "Rate Limiting Middleware Entegrasyonu",
+    "Canlı Bellek Sızıntısı Profilleme",
+    "SQLite İndeks Performans Analizi",
+    "Swagger OpenAPI Örnek Yanıt Zenginleştirme",
+    "Veri Göçü (Migration) Yedekleme Betiği",
+    "Pydantic v2 Şema Doğrulama Refactoring",
+    "Kullanılmayan CSV Dışa Aktarım Prototipi",
+    "Docker Çok Aşamalı İmaj Küçültme",
+    "Eski XML Yapılandırma Okuyucusunu Kaldır",
+    "Domain Event Yayıncı Arayüzü Tasarla",
+    "Ödeme Ağ Geçidi Zaman Aşımı Koruması",
+    "PostgreSQL Adaptörü Taslak Sözleşmesi",
+    "GitHub Actions Test Paralelleştirme",
+    "Audit Log Zaman Damgası UTC Standardı",
+    "Kilitli Görev İstisna Test Matrisi",
+    "Türkçe Karakter Casefold Arama İyileştirmesi",
+    "Eski Monolitik Servis Dosyasını Arşivle",
+    "Healthcheck Uç Noktası Gecikme Metriği",
+    "Kanban Kart Erişilebilirlik (ARIA) Etiketleri",
+  ]);
+
+  async function eskiYazilimKayitlariniTemizle() {
+    const eskiler = (kokpitDurumu.tumGorevler || []).filter((g) => {
+      const temiz = String(g.baslik || "").replace(/\s+#\d+$/, "").trim();
+      return ESKI_YAZILIM_BASLIKLARI.has(temiz);
+    });
+    if (!eskiler.length) return;
+
+    for (const g of eskiler) {
+      if (g.oncelik === "KRITIK" && g.durum === "DEVAM_EDIYOR") {
+        await istekGonder(`/api/v1/gorevler/${g.id}/durum`, { method: "PATCH", body: { yeni_durum: "BEKLEMEDE" } }, true);
+      }
+      await istekGonder(`/api/v1/gorevler/${g.id}`, { method: "DELETE" }, true);
+    }
+
+    await gorevleriYukle(true);
+    if (kokpitDurumu.tumGorevler.length === 0) {
+      const baslangic = [
+        { birim: "Biyomedikal", idx: 0, durum: "DEVAM_EDIYOR" },
+        { birim: "Sterilizasyon", idx: 0, durum: "BEKLEMEDE" },
+        { birim: "Laboratuvar", idx: 1, durum: "DEVAM_EDIYOR" },
+        { birim: "Eczane", idx: 0, durum: "TAMAMLANDI" },
+        { birim: "Tesis", idx: 0, durum: "BEKLEMEDE" },
+        { birim: "Destek", idx: 3, durum: "IPTAL_EDILDI" },
+      ];
+      for (const b of baslangic) {
+        const s = HASTANE_BIRIMLERI[b.birim].sablonlar[b.idx];
+        const bitis = new Date(Date.now() + (s.saat || 24) * 3600 * 1000).toISOString();
+        const res = await istekGonder("/api/v1/gorevler", {
+          method: "POST",
+          body: { baslik: `[${b.birim}] ${s.baslik}`, aciklama: s.aciklama, oncelik: s.oncelik, bitis_tarihi: bitis },
+        }, true);
+        if (res.basarili && res.veri) {
+          const id = res.veri.id;
+          if (b.durum === "DEVAM_EDIYOR") {
+            await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } }, true);
+          } else if (b.durum === "TAMAMLANDI") {
+            await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "DEVAM_EDIYOR" } }, true);
+            await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "TAMAMLANDI" } }, true);
+          } else if (b.durum === "IPTAL_EDILDI") {
+            await istekGonder(`/api/v1/gorevler/${id}/durum`, { method: "PATCH", body: { yeni_durum: "IPTAL_EDILDI" } }, true);
+          }
+        }
+      }
+      await gorevleriYukle(false);
+    }
   }
 
   async function kokpitBaslat() {
     olaylariBagla();
     baypasModuGuncelle(false);
+    copKutusunuCiz();
     await Promise.all([
       sistemBilgisiYukle(),
       mimariOzetYukle(),
@@ -1535,6 +2122,7 @@
       astDenetimiCalistir(false),
       izKayitlariniYukle(false),
     ]);
+    await eskiYazilimKayitlariniTemizle();
 
     setInterval(() => {
       if (kokpitDurumu.canliIzlemeAcik) {

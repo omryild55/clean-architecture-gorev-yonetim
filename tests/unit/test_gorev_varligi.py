@@ -118,6 +118,25 @@ class TestGorevVarligi:
         gorev.durum_degistir(GorevDurumu.IPTAL_EDILDI)
         gorev.silinebilir_mi_dogrula()
 
+    def test_korumali_isaretli_gorev_silinemez(self) -> None:
+        gorev = Gorev.olustur(
+            baslik="[Eczane] Narkotik İlaç Kilitli Dolap Sayımı",
+            aciklama="[KORUMALI] Resmî vardiya devir mutabakatı",
+            oncelik=GorevOnceligi.YUKSEK,
+        )
+        with pytest.raises(KritikGorevSilinemezHatasi) as hata_bilgisi:
+            gorev.silinebilir_mi_dogrula()
+        assert hata_bilgisi.value.hata_kodu == "KRITIK_GOREV_SILINEMEZ"
+
+        # Düzenleme ile koruma kilidi kaldırılamaz
+        with pytest.raises(KilitliGorevHatasi) as kilit_hatasi:
+            gorev.guncelle(aciklama="Resmî vardiya devir mutabakatı")
+        assert kilit_hatasi.value.hata_kodu == "KILITLI_GOREV"
+
+        # İptal edilen korumalı görev silinebilir
+        gorev.durum_degistir(GorevDurumu.IPTAL_EDILDI)
+        gorev.silinebilir_mi_dogrula()
+
     def test_yuksek_oncelikli_devam_eden_ve_kritik_tamamlanan_silinebilir(
         self,
     ) -> None:

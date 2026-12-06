@@ -3,596 +3,819 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clean Architecture Görev Yönetim Sistemi — Domain Gözlem Kokpiti</title>
-  <script>
-    window.tailwind = { config: { corePlugins: { preflight: false } } };
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/static/styles.css?v=5" />
+  <title>MedOps — Hastane Operasyon &amp; Görev Yönetim Sistemi</title>
+  <link rel="stylesheet" href="/static/styles.css?v=13" />
 </head>
 <body>
   <div id="bildirim-yigini" class="bildirim-yigini"></div>
 
-  <div class="kokpit-kabuk">
-    <!-- Üst Kontrol Çubuğu -->
-    <header class="ust-bar">
-      <div class="ust-bar-ic">
-        <div class="marka-grup">
-          <div class="marka-logo">CA</div>
-          <div>
-            <h1 class="marka-baslik">Görev Yönetim Sistemi — Clean Architecture &amp; Domain Gözlem Kokpiti</h1>
-            <p class="marka-alt">Saf Domain Çekirdeği · SOLID Prensipleri · Canlı AST Denetimi · Çift Repository Adaptörü</p>
-          </div>
-        </div>
-
-        <div class="telemetri-grup">
-          <span class="durum-hap cyan">
-            <span class="canli-nokta"></span>
-            REPO_TYPE: <strong id="ust-repo-etiket">SQLITE</strong>
-            <span id="ust-depo-sinifi" style="color:var(--text-dim)">(SqliteGorevRepository)</span>
-          </span>
-
-          <div class="dip-hizli-secici" title="Çalışma zamanında Dependency Inversion (DIP) adaptör değişimi">
-            <button type="button" id="dip-sqlite-btn" class="dip-mini-btn aktif" data-depo="sqlite">SQLite</button>
-            <button type="button" id="dip-memory-btn" class="dip-mini-btn" data-depo="memory">In-Memory</button>
-          </div>
-
-          <span class="durum-hap emerald">Test Kapsamı: <strong id="ust-test-ozeti">66+ Test Yeşil</strong></span>
-          <span class="durum-hap emerald">AST: <strong id="ust-ast-durum">0 İhlal</strong></span>
-          <span class="durum-hap">İstek: <strong id="ust-istek-sayisi">0</strong></span>
-          <span class="durum-hap rose">Domain İhlal: <strong id="ust-ihlal-sayisi">0</strong></span>
-
-          <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Swagger /docs</a>
+  <div class="uygulama-kabuk">
+    <!-- SOL KURUMSAL GEZİNTİ MENÜSÜ (C# Masaüstü Uygulama Kabuğu) -->
+    <aside class="sol-menu" aria-label="Ana Menü">
+      <div class="sol-marka">
+        <div class="sol-logo">M+</div>
+        <div class="sol-marka-metin">
+          <div class="sol-marka-ad">MedOps</div>
+          <div class="sol-marka-alt">Hastane İş Emri Sistemi</div>
         </div>
       </div>
 
-      <!-- 4 Ana Sekme Navigasyonu -->
-      <nav class="sekme-seridi" aria-label="Kokpit Sekmeleri">
-        <div class="sekme-seridi-ic">
-          <div class="sekme-butonlari">
-            <button type="button" class="sekme-btn aktif" data-sekme="operasyon">
-              <span>1. Canlı Operasyon &amp; Katman Akışı</span>
-              <span id="sekme-rozet-gorev" class="sekme-rozet">0</span>
-            </button>
-            <button type="button" class="sekme-btn" data-sekme="kurallar">
-              <span>2. İş Kuralları &amp; 4×4 Durum Matrisi</span>
-              <span id="sekme-rozet-lab" class="sekme-rozet">5 Kural</span>
-            </button>
-            <button type="button" class="sekme-btn" data-sekme="mimari">
-              <span>3. Clean Architecture, SOLID &amp; AST</span>
-              <span id="sekme-rozet-ast" class="sekme-rozet">TEMİZ</span>
-            </button>
-            <button type="button" class="sekme-btn" data-sekme="loglar">
-              <span>4. HTTP/JSON İzler &amp; Depo Karşılaştırma</span>
-              <span id="sekme-rozet-log" class="sekme-rozet">0</span>
-            </button>
-          </div>
+      <div class="sol-bolum-baslik">OPERASYON BİRİMLERİ</div>
+      <ul id="birim-menu-listesi" class="sol-liste">
+        <li class="birim-oge aktif" data-birim="">
+          <span class="birim-nokta" style="background:#0e6b74"></span>
+          <span class="birim-ad">Tüm İş Emirleri</span>
+          <span class="birim-sayac" id="birim-say-tumu">0</span>
+        </li>
+        <li class="birim-oge" data-birim="Biyomedikal">
+          <span class="birim-nokta" style="background:#0d9488"></span>
+          <span class="birim-ad">Biyomedikal &amp; Teknik</span>
+          <span class="birim-sayac" id="birim-say-Biyomedikal">0</span>
+        </li>
+        <li class="birim-oge" data-birim="Sterilizasyon">
+          <span class="birim-nokta" style="background:#6d28d9"></span>
+          <span class="birim-ad">Sterilizasyon Birimi</span>
+          <span class="birim-sayac" id="birim-say-Sterilizasyon">0</span>
+        </li>
+        <li class="birim-oge" data-birim="Laboratuvar">
+          <span class="birim-nokta" style="background:#0284c7"></span>
+          <span class="birim-ad">Laboratuvar</span>
+          <span class="birim-sayac" id="birim-say-Laboratuvar">0</span>
+        </li>
+        <li class="birim-oge" data-birim="Eczane">
+          <span class="birim-nokta" style="background:#15803d"></span>
+          <span class="birim-ad">Eczane &amp; Tıbbi Sarf</span>
+          <span class="birim-sayac" id="birim-say-Eczane">0</span>
+        </li>
+        <li class="birim-oge" data-birim="Tesis">
+          <span class="birim-nokta" style="background:#b45309"></span>
+          <span class="birim-ad">Tesis &amp; Altyapı</span>
+          <span class="birim-sayac" id="birim-say-Tesis">0</span>
+        </li>
+        <li class="birim-oge" data-birim="Destek">
+          <span class="birim-nokta" style="background:#64748b"></span>
+          <span class="birim-ad">Destek &amp; Hizmet</span>
+          <span class="birim-sayac" id="birim-say-Destek">0</span>
+        </li>
+      </ul>
 
-          <span id="ust-calisma-suresi" class="uuid-tag">Uptime: 0s</span>
-        </div>
+      <div class="sol-ayirici"></div>
+      <div class="sol-bolum-baslik">MİMARİ &amp; GÖZLEM</div>
+      <nav class="sol-nav" aria-label="Mimari ve Gözlem Görünümleri">
+        <button type="button" class="sekme-btn aktif" data-sekme="operasyon">
+          <span class="nav-etiket">İş Emri Panosu</span>
+          <span id="sekme-rozet-gorev" class="nav-rozet">0</span>
+        </button>
+        <button type="button" class="sekme-btn" data-sekme="akis">
+          <span class="nav-etiket">Katman Akışı &amp; Trace</span>
+          <span id="nav-son-http" class="nav-rozet">CANLI</span>
+        </button>
+        <button type="button" class="sekme-btn" data-sekme="kurallar">
+          <span class="nav-etiket">İş Kuralları &amp; Matris</span>
+          <span id="sekme-rozet-lab" class="nav-rozet">5 Kural</span>
+        </button>
+        <button type="button" class="sekme-btn" data-sekme="mimari">
+          <span class="nav-etiket">Clean Arch &amp; AST</span>
+          <span id="sekme-rozet-ast" class="nav-rozet">TEMİZ</span>
+        </button>
+        <button type="button" class="sekme-btn" data-sekme="loglar">
+          <span class="nav-etiket">HTTP/JSON &amp; Depo</span>
+          <span id="sekme-rozet-log" class="nav-rozet">0</span>
+        </button>
       </nav>
-    </header>
 
-    <!-- Tek Tık Hazır Demo Senaryoları Barı -->
-    <section class="demo-bar" aria-label="Hazır Sunum Demo Senaryoları">
-      <div class="demo-bar-ic">
-        <div class="demo-senaryo-grup">
-          <span class="demo-etiket">Hazır Demo Senaryoları:</span>
-          <button type="button" class="btn btn-emerald btn-sm" data-demo="olustur_201">1. Geçerli Görev Oluştur (201)</button>
-          <button type="button" class="btn btn-amber btn-sm" data-demo="sicrama_400">2. Beklemede -&gt; Tamamlandı Dene (400)</button>
-          <button type="button" class="btn btn-amber btn-sm" data-demo="kilit_400">3. Biten Görevi Düzenle -&gt; Kilit (400)</button>
-          <button type="button" class="btn btn-rose btn-sm" data-demo="kritik_sil_400">4. Kritik Aktif Görevi Sil -&gt; Engel (400)</button>
-          <button type="button" class="btn btn-rose btn-sm" data-demo="gecmis_tarih_422">5. Geçmiş Tarih Gönder (422)</button>
+      <div class="sol-alt-durum">
+        <div class="sol-durum-satir">
+          <span class="canli-nokta"></span>
+          <span>Depo: <strong id="sol-depo-etiket">SQLite</strong></span>
         </div>
-
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="button" id="ornek-veri-btn" class="btn btn-cyan btn-sm">5 Rastgele Örnek Yükle</button>
-          <button type="button" id="tumunu-sil-btn" class="btn btn-rose btn-sm">Tümünü Temizle</button>
-          <button type="button" id="yeni-gorev-btn" class="btn btn-primary btn-sm">+ Yeni Görev</button>
+        <div class="sol-durum-satir">
+          <a href="/docs" target="_blank" rel="noopener noreferrer" class="sol-link">OpenAPI / Swagger ↗</a>
+          <span id="ust-calisma-suresi" class="sol-uptime">0s</span>
         </div>
       </div>
-    </section>
+    </aside>
 
-    <!-- Ana Sekme Alanı -->
-    <main class="ana-icerik">
-
-      <!-- SEKME 1: CANLI OPERASYON & İNTERAKTİF KATMAN AKIŞ DİYAGRAMI (SPLIT VIEW) -->
-      <section id="sekme-operasyon" class="sekme-paneli aktif">
-        <div class="sunum-notu">
-          <div>
-            <span class="sunum-notu-etiket">Sunum Odak Notu (Bunu Anlat)</span>
-            <p class="sunum-notu-metin">
-              Burada <strong>Separation of Concerns</strong> ve <strong>Rich Domain Model</strong> kanıtlanır: Ön yüz baypas edilip geçersiz veri gönderilse bile istek sırasıyla FastAPI -&gt; Use Case katmanından geçer; ancak tam <strong>Domain (Gorev)</strong> halkasında saf Python istisnası ile durdurulur ve <strong>Infrastructure (DB)</strong> katmanına yazım engellenir.
-            </p>
-          </div>
-          <span class="rozet info">Split View · Gerçek Zamanlı Trace</span>
+    <!-- SAĞ ANA ÇALIŞMA PENCERESİ -->
+    <div class="sag-govde">
+      <!-- TEK SATIRLI TEMİZ KOMUT ÇUBUĞU (C# Başlık & Araç Çubuğu) -->
+      <header class="komut-cubugu">
+        <div class="komut-sol">
+          <h1 id="aktif-gorunum-baslik" class="sayfa-baslik">İş Emirleri — Tüm Birimler</h1>
+          <p id="aktif-gorunum-alt" class="sayfa-alt">Hastane klinik ve teknik operasyon iş emri yönetimi</p>
         </div>
 
-        <div class="split-grid">
-          <!-- Sol Panel: KPI + Baypas Anahtarı + Filtre + Kanban/Liste -->
-          <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-            <div class="kpi-serit">
-              <div class="kpi-kutu cyan">
-                <div class="kpi-etiket">Toplam</div>
-                <div id="kpi-toplam" class="kpi-deger">0</div>
+        <div class="komut-sag">
+          <button type="button" id="son-iz-kisayol-btn" class="iz-kisayol-btn" title="Son işlemin Clean Architecture katman akışını ve Trace JSON çıktısını aç">
+            <span class="iz-nokta" id="kisayol-iz-nokta"></span>
+            <span id="kisayol-iz-kod">Trace Hazır</span>
+          </button>
+          <button type="button" id="ornek-veri-btn" class="btn btn-outline">5 Örnek İş Emri</button>
+          <button type="button" id="tumunu-sil-btn" class="btn btn-outline-danger">Tümünü Temizle</button>
+          <button type="button" id="yeni-gorev-btn" class="btn btn-primary">+ Yeni İş Emri</button>
+        </div>
+      </header>
+
+      <!-- ANA İÇERİK ALANI -->
+      <main class="icerik-alani">
+
+        <!-- ===============================================================
+             GÖRÜNÜM 1: ANA İŞ EMİRLERİ ÇALIŞMA EKRANI (SADE, FERAH, KARTLI)
+             =============================================================== -->
+        <section id="sekme-operasyon" class="sekme-paneli aktif">
+          <!-- Hastane Kural Senaryoları Şeridi (Tek Tıkla Canlı Kural Doğrulama) -->
+          <div class="kural-senaryo-serit" aria-label="Hastane Kural Senaryoları">
+            <span class="kural-serit-etiket">HASTANE KURAL SENARYOLARI:</span>
+            <div class="kural-serit-butonlar">
+              <button type="button" class="btn btn-emerald btn-sm" data-demo="olustur_201">1. İş Emri Aç (201)</button>
+              <button type="button" class="btn btn-amber btn-sm" data-demo="sicrama_400">2. Onaysız Kapatma Dene (400)</button>
+              <button type="button" class="btn btn-amber btn-sm" data-demo="kilit_400">3. Biten Kaydı Değiştir (400)</button>
+              <button type="button" class="btn btn-rose btn-sm" data-demo="kritik_sil_400">4. Kritik Bakımı Sil (400)</button>
+              <button type="button" class="btn btn-rose btn-sm" data-demo="gecmis_tarih_422">5. Geçmiş Tarih (422)</button>
+            </div>
+          </div>
+
+          <!-- Kompakt 5'li Durum Özeti (Tıklanabilir Hızlı Filtre) -->
+          <div class="ozet-serit">
+            <button type="button" class="ozet-kart aktif-filtre" data-hizli-durum="">
+              <span class="ozet-etiket">Toplam İş Emri</span>
+              <strong id="kpi-toplam" class="ozet-deger">0</strong>
+            </button>
+            <button type="button" class="ozet-kart" data-hizli-durum="BEKLEMEDE">
+              <span class="ozet-etiket">Beklemede</span>
+              <strong id="kpi-beklemede" class="ozet-deger renk-beklemede">0</strong>
+            </button>
+            <button type="button" class="ozet-kart" data-hizli-durum="DEVAM_EDIYOR">
+              <span class="ozet-etiket">Devam Ediyor</span>
+              <strong id="kpi-devam" class="ozet-deger renk-devam">0</strong>
+            </button>
+            <button type="button" class="ozet-kart" data-hizli-durum="TAMAMLANDI">
+              <span class="ozet-etiket">Tamamlandı</span>
+              <strong id="kpi-tamamlandi" class="ozet-deger renk-tamamlandi">0</strong>
+            </button>
+            <button type="button" class="ozet-kart" data-hizli-durum="IPTAL_EDILDI">
+              <span class="ozet-etiket">İptal Edildi</span>
+              <strong id="kpi-iptal" class="ozet-deger renk-iptal">0</strong>
+            </button>
+          </div>
+
+          <!-- Kompakt Yatay Canlı 4 Halkalı Clean Architecture Akış Şeridi -->
+          <div id="pano-canli-akis" class="pano-akis-serit">
+            <div class="pano-akis-ust">
+              <div class="pano-akis-sol">
+                <span class="pano-akis-baslik">Canlı 4 Katmanlı Akış</span>
+                <span id="pano-akis-ozet" class="pano-akis-ozet">Bir iş emri aksiyonu veya kural testi çalıştırın...</span>
               </div>
-              <div class="kpi-kutu amber">
-                <div class="kpi-etiket">Beklemede</div>
-                <div id="kpi-beklemede" class="kpi-deger">0</div>
-              </div>
-              <div class="kpi-kutu indigo">
-                <div class="kpi-etiket">Devam Ediyor</div>
-                <div id="kpi-devam" class="kpi-deger">0</div>
-              </div>
-              <div class="kpi-kutu emerald">
-                <div class="kpi-etiket">Tamamlandı</div>
-                <div id="kpi-tamamlandi" class="kpi-deger">0</div>
-              </div>
-              <div class="kpi-kutu rose">
-                <div class="kpi-etiket">İptal Edildi</div>
-                <div id="kpi-iptal" class="kpi-deger">0</div>
+              <div class="pano-akis-sag">
+                <span id="pano-akis-http" class="rozet info">HAZIR</span>
+                <span id="pano-akis-trace" class="uuid-tag">TR-BEKLENİYOR</span>
+                <button type="button" id="pano-akis-detay-btn" class="btn btn-outline btn-xs">Detaylı JSON &amp; Diyagram ↗</button>
               </div>
             </div>
+            <div class="pano-mini-halkalar">
+              <div class="mini-halka" id="mini-halka-0">
+                <span class="mini-ad">4. Presentation</span>
+                <span class="mini-durum" id="mini-durum-0">BEKLİYOR</span>
+              </div>
+              <span class="mini-ok">→</span>
+              <div class="mini-halka" id="mini-halka-1">
+                <span class="mini-ad">3. Application</span>
+                <span class="mini-durum" id="mini-durum-1">BEKLİYOR</span>
+              </div>
+              <span class="mini-ok">→</span>
+              <div class="mini-halka" id="mini-halka-2">
+                <span class="mini-ad">2. Domain (Kurallar)</span>
+                <span class="mini-durum" id="mini-durum-2">BEKLİYOR</span>
+              </div>
+              <span class="mini-ok">→</span>
+              <div class="mini-halka" id="mini-halka-3">
+                <span class="mini-ad">1. Infrastructure (DB)</span>
+                <span class="mini-durum" id="mini-durum-3">BEKLİYOR</span>
+              </div>
+            </div>
+          </div>
 
-            <div class="filtre-cubugu">
+          <!-- Tek Satır Arama, Filtre ve Görünüm Çubuğu -->
+          <div class="filtre-bar">
+            <input id="filtre-arama" type="text" class="input arama-input" placeholder="İş emri başlığı, birim veya açıklama ara..." />
+            <select id="filtre-durum" class="select">
+              <option value="">Tüm Durumlar</option>
+              <option value="BEKLEMEDE">Beklemede</option>
+              <option value="DEVAM_EDIYOR">Devam Ediyor</option>
+              <option value="TAMAMLANDI">Tamamlandı</option>
+              <option value="IPTAL_EDILDI">İptal Edildi</option>
+            </select>
+            <select id="filtre-oncelik" class="select">
+              <option value="">Tüm Öncelikler</option>
+              <option value="KRITIK">Kritik</option>
+              <option value="YUKSEK">Yüksek</option>
+              <option value="ORTA">Orta</option>
+              <option value="DUSUK">Düşük</option>
+            </select>
+            <button type="button" id="filtre-temizle-btn" class="btn btn-ghost">Sıfırla</button>
+            <button type="button" id="gorev-yenile-btn" class="btn btn-ghost">Yenile</button>
+            <div class="gorunum-secici">
+              <button type="button" id="gorunum-kanban-btn" class="seg-btn aktif">Kartlar</button>
+              <button type="button" id="gorunum-liste-btn" class="seg-btn">Tablo</button>
+            </div>
+          </div>
+
+          <!-- FERAH BÖLÜMLÜ KART DÜZENİ (Doğal Sıra: Beklemede → Devam Ediyor → Tamamlandı → İptal) -->
+          <div id="kanban-alani" class="durum-bolumleri">
+            <div class="durum-bolumu" id="bolum-beklemede">
+              <div class="bolum-baslik-satir">
+                <div class="bolum-baslik-sol">
+                  <span class="durum-isaret isaret-beklemede"></span>
+                  <span class="bolum-baslik">1. Beklemede</span>
+                  <span class="bolum-aciklama">Planlanmış, işleme alınmayı bekleyen talepler</span>
+                </div>
+                <span id="sutun-say-beklemede" class="bolum-sayac">0</span>
+              </div>
+              <div id="sutun-beklemede" class="kart-izgara"></div>
+            </div>
+
+            <div class="durum-bolumu" id="bolum-devam">
+              <div class="bolum-baslik-satir">
+                <div class="bolum-baslik-sol">
+                  <span class="durum-isaret isaret-devam"></span>
+                  <span class="bolum-baslik">2. Devam Ediyor</span>
+                  <span class="bolum-aciklama">Aktif müdahale ve bakım sürecindeki iş emirleri</span>
+                </div>
+                <span id="sutun-say-devam" class="bolum-sayac">0</span>
+              </div>
+              <div id="sutun-devam" class="kart-izgara"></div>
+            </div>
+
+            <div class="durum-bolumu" id="bolum-tamamlandi">
+              <div class="bolum-baslik-satir">
+                <div class="bolum-baslik-sol">
+                  <span class="durum-isaret isaret-tamamlandi"></span>
+                  <span class="bolum-baslik">3. Tamamlandı (Salt Okunur Kilitli)</span>
+                  <span class="bolum-aciklama">Kapatılmış ve denetim kaydı kilitlenmiş iş emirleri</span>
+                </div>
+                <span id="sutun-say-tamamlandi" class="bolum-sayac">0</span>
+              </div>
+              <div id="sutun-tamamlandi" class="kart-izgara"></div>
+            </div>
+
+            <div class="durum-bolumu" id="bolum-iptal">
+              <div class="bolum-baslik-satir">
+                <div class="bolum-baslik-sol">
+                  <span class="durum-isaret isaret-iptal"></span>
+                  <span class="bolum-baslik">4. İptal Edildi (Terminal)</span>
+                  <span class="bolum-aciklama">Sonlandırılmış, yeniden başlatılamayan kayıtlar</span>
+                </div>
+                <span id="sutun-say-iptal" class="bolum-sayac">0</span>
+              </div>
+              <div id="sutun-iptal" class="kart-izgara"></div>
+            </div>
+
+            <div class="durum-bolumu" id="bolum-silinenler">
+              <div class="bolum-baslik-satir">
+                <div class="bolum-baslik-sol">
+                  <span class="durum-isaret" style="background:#64748b"></span>
+                  <span class="bolum-baslik">5. Silinenler (Çöp Kutusu)</span>
+                  <span class="bolum-aciklama">Silinen iş emirleri burada saklanır; tek tıkla geri yüklenebilir</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button type="button" id="cop-bosalt-btn" class="btn btn-outline-danger btn-xs">Çöp Kutusunu Boşalt</button>
+                  <span id="sekme-rozet-silinenler" class="bolum-sayac">0</span>
+                </div>
+              </div>
+              <div id="silinenler-izgara" class="kart-izgara"></div>
+            </div>
+          </div>
+
+          <!-- KURUMSAL TABLO GÖRÜNÜMÜ (C# DataGridView Tarzı) -->
+          <div id="liste-alani" class="tablo-sarici" style="display:none">
+            <table class="veri-tablo">
+              <thead>
+                <tr>
+                  <th>Kayıt No</th>
+                  <th>Birim &amp; İş Emri</th>
+                  <th>Durum</th>
+                  <th>Öncelik</th>
+                  <th>Bitiş Tarihi</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="liste-govde"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             GÖRÜNÜM 2: KATMAN AKIŞI VE TRACE (AYRI GÖZLEM SEKME ALANI)
+             =============================================================== -->
+        <section id="sekme-akis" class="sekme-paneli">
+          <!-- Sistem Telemetri & Depo Adaptör Şeridi (Ana ekrandan buraya taşındı) -->
+          <div class="telemetri-panel">
+            <div class="telemetri-sol">
+              <span class="durum-hap">
+                REPO_TYPE: <strong id="ust-repo-etiket">SQLITE</strong>
+                <span id="ust-depo-sinifi" class="dim-metin">(SqliteGorevRepository)</span>
+              </span>
+              <div class="dip-secici" title="Çalışma zamanında Dependency Inversion (DIP) adaptör değişimi">
+                <button type="button" id="dip-sqlite-btn" class="dip-mini-btn aktif" data-depo="sqlite">SQLite</button>
+                <button type="button" id="dip-memory-btn" class="dip-mini-btn" data-depo="memory">In-Memory</button>
+              </div>
+              <span class="durum-hap">Test: <strong id="ust-test-ozeti">67 Test Yeşil</strong></span>
+              <span class="durum-hap">AST: <strong id="ust-ast-durum">0 İhlal</strong></span>
+              <span class="durum-hap">İstek: <strong id="ust-istek-sayisi">0</strong></span>
+              <span class="durum-hap">Domain İhlal: <strong id="ust-ihlal-sayisi">0</strong></span>
+            </div>
+            <a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Swagger /docs</a>
+          </div>
+
+          <div class="akis-iki-kolon">
+            <!-- Sol: Kural Senaryoları + Baypas Kontrolü -->
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <div>
+                  <h2 class="panel-baslik">Hastane Domain Kural Test Senaryoları</h2>
+                  <p class="panel-alt">Her senaryo gerçek HTTP isteği gönderir; Domain katmanının engellemesini ve TR-... iz kodunu sağda canlı izleyin.</p>
+                </div>
+              </div>
+
               <div id="baypas-kutu" class="baypas-kutu">
                 <label class="baypas-label">
                   <input id="baypas-anahtari" type="checkbox" />
                   <span>Ön Yüzü Baypas Et (Ham Payload / Domain'i Zorla)</span>
                 </label>
-                <span id="baypas-aciklama" style="color:var(--text-muted);font-size:11.5px">
-                  Kapalı: Standart form kontrolleri aktif. Açıldığında tarayıcı doğrulaması kapatılır ve ham veri doğrudan API'ye gider.
+                <span id="baypas-aciklama" class="baypas-aciklama">
+                  Kapalı: Standart form doğrulaması aktif. Açıldığında tarayıcı kontrolü kapanır ve ham veri doğrudan API'ye gider.
                 </span>
               </div>
 
-              <div class="filtre-satir">
-                <input id="filtre-arama" type="text" class="input" style="flex:1;min-width:190px" placeholder="Başlık/açıklama ara (Türkçe .casefold uyumlu)..." />
-                <select id="filtre-durum" class="select">
-                  <option value="">Tüm Durumlar</option>
-                  <option value="BEKLEMEDE">BEKLEMEDE</option>
-                  <option value="DEVAM_EDIYOR">DEVAM_EDIYOR</option>
-                  <option value="TAMAMLANDI">TAMAMLANDI</option>
-                  <option value="IPTAL_EDILDI">IPTAL_EDILDI</option>
-                </select>
-                <select id="filtre-oncelik" class="select">
-                  <option value="">Tüm Öncelikler</option>
-                  <option value="KRITIK">KRITIK</option>
-                  <option value="YUKSEK">YUKSEK</option>
-                  <option value="ORTA">ORTA</option>
-                  <option value="DUSUK">DUSUK</option>
-                </select>
-                <button type="button" id="filtre-temizle-btn" class="btn btn-sm">Temizle</button>
-                <button type="button" id="gorev-yenile-btn" class="btn btn-sm">Yenile</button>
-                <div class="seg-anahtar">
-                  <button type="button" id="gorunum-kanban-btn" class="seg-btn aktif">Kanban</button>
-                  <button type="button" id="gorunum-liste-btn" class="seg-btn">Liste</button>
+              <div class="senaryo-listesi">
+                <button type="button" class="senaryo-kart" data-demo="olustur_201">
+                  <div>
+                    <strong>1. Geçerli Hastane İş Emri Aç</strong>
+                    <span>Biyomedikal kalibrasyon iş emri 4 katmandan geçerek kaydedilir.</span>
+                  </div>
+                  <span class="rozet ok">HTTP 201</span>
+                </button>
+                <button type="button" class="senaryo-kart" data-demo="sicrama_400">
+                  <div>
+                    <strong>2. Onaysız Doğrudan Kapatma Dene</strong>
+                    <span>BEKLEMEDE durumundaki kayıt doğrudan TAMAMLANDI yapılamaz.</span>
+                  </div>
+                  <span class="rozet warn">HTTP 400</span>
+                </button>
+                <button type="button" class="senaryo-kart" data-demo="kilit_400">
+                  <div>
+                    <strong>3. Tamamlanmış İş Emrini Değiştir (Kilit)</strong>
+                    <span>TAMAMLANDI durumundaki geçmiş kayıt salt okunurdur.</span>
+                  </div>
+                  <span class="rozet warn">HTTP 400</span>
+                </button>
+                <button type="button" class="senaryo-kart" data-demo="kritik_sil_400">
+                  <div>
+                    <strong>4. Kritik Aktif Arıza Kaydını Silmeyi Dene</strong>
+                    <span>KRITIK + DEVAM_EDIYOR iş emri doğrudan silinemez.</span>
+                  </div>
+                  <span class="rozet err">HTTP 400</span>
+                </button>
+                <button type="button" class="senaryo-kart" data-demo="gecmis_tarih_422">
+                  <div>
+                    <strong>5. Geçmiş Tarihli İş Emri Gönder</strong>
+                    <span>BitisTarihi değer nesnesi geçmiş zamanı reddeder.</span>
+                  </div>
+                  <span class="rozet err">HTTP 422</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sağ: Canlı 4 Halkalı Katman Akış Diyagramı & JSON Çıktısı -->
+            <div class="panel katman-akis-panel">
+              <div class="panel-baslik-satir" style="margin-bottom:6px">
+                <div>
+                  <h2 class="panel-baslik">Canlı 4 Halkalı Katman Akış Diyagramı</h2>
+                  <p id="akis-ozet-satir" class="panel-alt">Bir iş emri işlemi veya kural senaryosu çalıştırın.</p>
+                </div>
+                <span id="akis-iz-rozeti" class="uuid-tag">BEKLENİYOR</span>
+              </div>
+
+              <div class="akis-meta-satir">
+                <span id="akis-http-rozet" class="rozet info">HTTP —</span>
+                <span id="akis-sure-rozet" class="uuid-tag">0.00 ms</span>
+                <button type="button" id="akis-loglara-git-btn" class="btn btn-outline btn-sm" style="margin-left:auto">Log Konsolunda Aç</button>
+              </div>
+
+              <div id="halka-zincir" class="halka-zincir">
+                <div class="halka-kutu" data-halka="Presentation">
+                  <div class="halka-ust">
+                    <span class="halka-ad">4. Presentation: FastAPI Router</span>
+                    <span class="rozet info">HAZIR</span>
+                  </div>
+                  <div class="halka-bilesen">presentation/api/gorev_router.py</div>
+                </div>
+                <div class="halka-ok-isaret">↓ DTO Dönüşümü (Pydantic → Application Girdi)</div>
+                <div class="halka-kutu" data-halka="Application">
+                  <div class="halka-ust">
+                    <span class="halka-ad">3. Application: Use Case</span>
+                    <span class="rozet info">HAZIR</span>
+                  </div>
+                  <div class="halka-bilesen">application/use_cases/*</div>
+                </div>
+                <div class="halka-ok-isaret">↓ İş Kuralı ve Durum Makinesi Denetimi</div>
+                <div class="halka-kutu" data-halka="Domain">
+                  <div class="halka-ust">
+                    <span class="halka-ad">2. Domain: Gorev Entity &amp; İş Kuralı</span>
+                    <span class="rozet info">HAZIR</span>
+                  </div>
+                  <div class="halka-bilesen">domain/entities/gorev.py · value_objects/</div>
+                </div>
+                <div class="halka-ok-isaret">↓ Soyut GorevRepositoryArayuzu (DIP)</div>
+                <div class="halka-kutu" data-halka="Infrastructure">
+                  <div class="halka-ust">
+                    <span class="halka-ad">1. Infrastructure: Repository Adaptörü</span>
+                    <span class="rozet info">HAZIR</span>
+                  </div>
+                  <div class="halka-bilesen">SqliteGorevRepository / InMemoryGorevRepository</div>
+                </div>
+              </div>
+
+              <div id="akis-istisna-alani" class="istisna-kutusu basari">
+                <div class="istisna-baslik">KATMAN ÇIKTI &amp; GLOBAL EXCEPTION HANDLER MÜFETTİŞİ</div>
+                <div class="istisna-aciklama">Herhangi bir işlem çalıştırıldığında Domain istisnası veya dönen API JSON çıktısı burada sergilenir.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             GÖRÜNÜM 3: İŞ KURALLARI & 4x4 DURUM MATRİSİ
+             =============================================================== -->
+        <section id="sekme-kurallar" class="sekme-paneli">
+          <div class="panel-ust-bar">
+            <div>
+              <h2 class="panel-baslik">Domain İş Kuralları &amp; 4×4 Durum Geçiş Matrisi</h2>
+              <p class="panel-alt">Tüm iş kuralları doğrudan Domain katmanında zorlanır; canlı test ederek doğrulayın.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span id="lab-durum-sayac" class="rozet info">0 / 5 Kural Doğrulandı</span>
+              <button type="button" id="lab-hepsini-test-et-btn" class="btn btn-primary btn-sm">5 Kuralı Canlı Test Et</button>
+            </div>
+          </div>
+
+          <div id="is-kurallari-izgara" class="kurallar-izgara"></div>
+
+          <div class="matris-ve-fsm">
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <div>
+                  <h2 class="panel-baslik">4×4 Durum Geçiş Matrisi</h2>
+                  <p class="panel-alt">Bir hücreye tıklayarak kaynak durumdan hedef duruma gerçek PATCH isteği gönderin.</p>
+                </div>
+                <span class="rozet ok">GorevDurumu.gecis_yapilabilir_mi()</span>
+              </div>
+              <div id="matris-tablo-alani" style="overflow-x:auto"></div>
+              <div id="matris-sonuc-kutusu" style="margin-top:12px">
+                <div class="istisna-kutusu basari">
+                  <strong style="font-size:12px">Matris Test Çıktısı:</strong> Yukarıdaki hücrelerden birine tıklayarak canlı HTTP sonucu ve JSON yanıtını görün.
                 </div>
               </div>
             </div>
 
-            <div id="kanban-alani" class="kanban-4kolon">
-              <div class="kanban-sutun">
-                <div class="sutun-baslik beklemede"><span>Beklemede</span><span id="sutun-say-beklemede">0</span></div>
-                <div id="sutun-beklemede" style="display:flex;flex-direction:column;gap:8px"></div>
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <div>
+                  <h2 class="panel-baslik">Canlı Durum Makinesi (FSM)</h2>
+                  <p class="panel-alt">Aktif veritabanındaki gerçek iş emri dağılımı.</p>
+                </div>
               </div>
-              <div class="kanban-sutun">
-                <div class="sutun-baslik devam"><span>Devam Ediyor</span><span id="sutun-say-devam">0</span></div>
-                <div id="sutun-devam" style="display:flex;flex-direction:column;gap:8px"></div>
+              <div class="svg-sahne">
+                <svg viewBox="0 0 500 320" role="img" aria-label="Durum Makinesi SVG">
+                  <defs>
+                    <marker id="okYesil" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#15803d" /></marker>
+                    <marker id="okKirmizi" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#b91c1c" /></marker>
+                  </defs>
+                  <path d="M 162 82 L 322 82" stroke="#15803d" stroke-width="2" fill="none" marker-end="url(#okYesil)" />
+                  <text x="242" y="73" text-anchor="middle" fill="#166534" font-size="10" font-weight="600" font-family="monospace">DEVAM_EDIYOR</text>
+                  <path d="M 322 106 L 162 106" stroke="#15803d" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#okYesil)" />
+                  <text x="242" y="121" text-anchor="middle" fill="#166534" font-size="10" font-family="monospace">BEKLEMEDE (Geri Al)</text>
+                  <path d="M 398 132 L 398 218" stroke="#15803d" stroke-width="2" fill="none" marker-end="url(#okYesil)" />
+                  <text x="442" y="178" text-anchor="middle" fill="#166534" font-size="10" font-weight="600" font-family="monospace">TAMAMLA</text>
+                  <path d="M 96 132 L 96 218" stroke="#15803d" stroke-width="1.8" fill="none" marker-end="url(#okYesil)" />
+                  <text x="58" y="178" text-anchor="middle" fill="#166534" font-size="10" font-weight="600" font-family="monospace">IPTAL</text>
+                  <path d="M 332 128 L 154 224" stroke="#15803d" stroke-width="1.6" fill="none" marker-end="url(#okYesil)" />
+                  <text x="220" y="176" text-anchor="middle" fill="#166534" font-size="10" font-weight="600" font-family="monospace">IPTAL</text>
+                  <path d="M 150 128 L 336 224" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="5 4" fill="none" marker-end="url(#okKirmizi)" />
+                  <text x="285" y="188" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="700" font-family="monospace">YASAK (400)</text>
+
+                  <rect x="34" y="60" width="126" height="68" rx="8" fill="#fef7ec" stroke="#b45309" stroke-width="1.8" />
+                  <text x="97" y="86" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="700" font-family="monospace">BEKLEMEDE</text>
+                  <text id="fsm-say-beklemede" x="97" y="109" text-anchor="middle" fill="#78350f" font-size="12.5" font-weight="800" font-family="monospace">0 kayıt</text>
+
+                  <rect x="326" y="60" width="144" height="68" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8" />
+                  <text x="398" y="86" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="700" font-family="monospace">DEVAM_EDIYOR</text>
+                  <text id="fsm-say-devam" x="398" y="109" text-anchor="middle" fill="#1e3a8a" font-size="12.5" font-weight="800" font-family="monospace">0 kayıt</text>
+
+                  <rect x="326" y="222" width="144" height="72" rx="8" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" />
+                  <text x="398" y="246" text-anchor="middle" fill="#166534" font-size="11.5" font-weight="700" font-family="monospace">TAMAMLANDI</text>
+                  <text id="fsm-say-tamamlandi" x="398" y="268" text-anchor="middle" fill="#14532d" font-size="12.5" font-weight="800" font-family="monospace">0 kayıt</text>
+                  <text x="398" y="285" text-anchor="middle" fill="#15803d" font-size="9" font-weight="600" font-family="monospace">[KİLİTLİ TERMİNAL]</text>
+
+                  <rect x="34" y="222" width="126" height="72" rx="8" fill="#fff1f2" stroke="#9f1239" stroke-width="1.8" />
+                  <text x="97" y="246" text-anchor="middle" fill="#9f1239" font-size="11.5" font-weight="700" font-family="monospace">IPTAL_EDILDI</text>
+                  <text id="fsm-say-iptal" x="97" y="268" text-anchor="middle" fill="#881337" font-size="12.5" font-weight="800" font-family="monospace">0 kayıt</text>
+                  <text x="97" y="285" text-anchor="middle" fill="#9f1239" font-size="9" font-weight="600" font-family="monospace">[TERMİNAL]</text>
+                </svg>
               </div>
-              <div class="kanban-sutun">
-                <div class="sutun-baslik tamamlandi"><span>Tamamlandı</span><span id="sutun-say-tamamlandi">0</span></div>
-                <div id="sutun-tamamlandi" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             GÖRÜNÜM 4: CLEAN ARCHITECTURE, SOLID & CANLI AST DENETİMİ
+             =============================================================== -->
+        <section id="sekme-mimari" class="sekme-paneli">
+          <div class="panel-ust-bar">
+            <div>
+              <h2 class="panel-baslik">Clean Architecture, SOLID &amp; Canlı AST Denetimi</h2>
+              <p class="panel-alt">Python <code>ast</code> tarayıcısı <code>domain/</code> ve <code>application/</code> katmanlarında dış bağımlılık olmadığını doğrular.</p>
+            </div>
+            <button type="button" id="ast-denetim-calistir-btn" class="btn btn-primary btn-sm">Canlı AST Denetimi Çalıştır</button>
+          </div>
+
+          <div id="katman-dizin-izgara" class="katman-agac-izgara"></div>
+
+          <div class="mimari-izgara">
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <div>
+                  <h2 class="panel-baslik">İçe Doğru Bağımlılık Halkaları</h2>
+                  <p class="panel-alt">Katmandaki dosyaları görmek için bir halkaya tıklayın.</p>
+                </div>
+                <span id="ast-toplam-etiket" class="rozet ok">0 Dış Bağımlılık İhlali</span>
               </div>
-              <div class="kanban-sutun">
-                <div class="sutun-baslik iptal"><span>İptal Edildi</span><span id="sutun-say-iptal">0</span></div>
-                <div id="sutun-iptal" style="display:flex;flex-direction:column;gap:8px"></div>
+              <div class="svg-sahne">
+                <svg viewBox="0 0 500 320" role="img" aria-label="Clean Architecture Halkaları">
+                  <defs>
+                    <marker id="okCam" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0e6b74" /></marker>
+                  </defs>
+                  <g class="tiklanir-halka" data-halka-katman="presentation">
+                    <rect x="16" y="14" width="468" height="292" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="1.8" />
+                    <text x="32" y="38" fill="#1e293b" font-size="11.5" font-weight="700" font-family="monospace">4. PRESENTATION (FastAPI + Arayüz + Şemalar)</text>
+                  </g>
+                  <g class="tiklanir-halka" data-halka-katman="infrastructure">
+                    <rect x="48" y="52" width="404" height="236" rx="12" fill="#f1f5f9" stroke="#0284c7" stroke-width="1.8" />
+                    <text x="64" y="76" fill="#0369a1" font-size="11.5" font-weight="700" font-family="monospace">3. INFRASTRUCTURE (SQLite / InMemory / DI / AST)</text>
+                  </g>
+                  <g class="tiklanir-halka" data-halka-katman="application">
+                    <rect x="84" y="92" width="332" height="178" rx="10" fill="#f0fdf4" stroke="#15803d" stroke-width="1.8" />
+                    <text x="100" y="116" fill="#166534" font-size="11.5" font-weight="700" font-family="monospace">2. APPLICATION (UseCase + DTO — Sadece Domain)</text>
+                  </g>
+                  <g class="tiklanir-halka" data-halka-katman="domain">
+                    <rect x="126" y="134" width="248" height="118" rx="8" fill="#f0fdfa" stroke="#0e6b74" stroke-width="2.2" />
+                    <text x="250" y="168" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800" font-family="monospace">1. DOMAIN (ÇEKİRDEK)</text>
+                    <text x="250" y="190" text-anchor="middle" fill="#0e6b74" font-size="10.5" font-family="monospace">Gorev + Value Objects + ABC Port</text>
+                    <text x="250" y="216" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800" font-family="monospace">DIŞ BAĞIMLILIK SAYISI: 0</text>
+                  </g>
+                  <path d="M 32 182 L 118 182" stroke="#0e6b74" stroke-width="2.2" marker-end="url(#okCam)" />
+                </svg>
+              </div>
+              <div id="halka-secim-bilgisi" style="margin-top:10px;font-size:12px;color:var(--text-muted)">
+                Katman seçmek için halkalardan birine tıklayın.
               </div>
             </div>
 
-            <div id="liste-alani" class="tablo-sarici" style="display:none">
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <div>
+                  <h2 class="panel-baslik">Canlı Sıralama (Sequence) Akışı</h2>
+                  <p id="siralama-alt-baslik" class="panel-alt">Son gerçek API çağrısının katmanlar arası sıralama izi.</p>
+                </div>
+              </div>
+              <div id="siralama-svg-alani" class="svg-sahne"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-baslik-satir">
+              <div>
+                <h2 class="panel-baslik">SOLID Prensipleri Canlı Kod Eşleştirmesi</h2>
+                <p class="panel-alt">İlgili Python kaynak dosyasını alttaki okuyucuda açmak için bir karta tıklayın.</p>
+              </div>
+            </div>
+            <div id="solid-izgara" class="solid-izgara"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-baslik-satir">
+              <div>
+                <h2 id="ast-rapor-baslik" class="panel-baslik">Canlı Python AST Bağımlılık Denetim Tablosu</h2>
+                <p id="ast-rapor-alt" class="panel-alt">domain/ ve application/ dahil tüm dosyalar taranıyor...</p>
+              </div>
+              <div id="ast-katman-ozet-rozetler" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+            </div>
+            <div class="tablo-sarici">
               <table class="veri-tablo">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Görev</th>
+                    <th>Dosya</th>
+                    <th>Katman</th>
+                    <th>Satır</th>
+                    <th>Sınıflar / Fonksiyonlar</th>
+                    <th>Katman İçi / İç Importlar</th>
+                    <th>Standart Dışı Dış Paket</th>
                     <th>Durum</th>
-                    <th>Öncelik</th>
-                    <th>Bitiş</th>
-                    <th>İşlemler</th>
+                    <th>Kod</th>
                   </tr>
                 </thead>
-                <tbody id="liste-govde"></tbody>
+                <tbody id="ast-dosya-govde"></tbody>
               </table>
             </div>
           </div>
 
-          <!-- Sağ Panel: 4 Halkalı İnteraktif Katman Akış Diyagramı & Trace -->
-          <aside class="panel katman-akis-panel">
-            <div class="panel-baslik-satir" style="margin-bottom:4px">
-              <div>
-                <h2 class="panel-baslik">Canlı 4 Halkalı Katman Akış Diyagramı</h2>
-                <p id="akis-ozet-satir" class="panel-alt">Bir demo senaryosu veya görev işlemi çalıştırın; katman geçişleri canlı aydınlansın.</p>
+          <div class="kod-sarici">
+            <div class="kod-ust">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <strong style="font-size:12px">Kaynak Kod Müfettişi:</strong>
+                <select id="kod-dosya-secici" class="select" style="font-family:var(--font-mono);font-size:12px"></select>
               </div>
-              <span id="akis-iz-rozeti" class="uuid-tag">BEKLENİYOR</span>
+              <span id="kod-dosya-meta" class="uuid-tag">—</span>
             </div>
-
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <span id="akis-http-rozet" class="rozet info">HTTP —</span>
-              <span id="akis-sure-rozet" class="uuid-tag">0.00 ms</span>
-              <button type="button" id="akis-loglara-git-btn" class="btn btn-sm" style="margin-left:auto">Log Konsolunda Aç</button>
-            </div>
-
-            <div id="halka-zincir" class="halka-zincir">
-              <div class="halka-kutu" data-halka="Presentation">
-                <div class="halka-ust">
-                  <span class="halka-ad">4. Presentation: FastAPI Router</span>
-                  <span class="rozet info">HAZIR</span>
-                </div>
-                <div class="halka-bilesen">presentation/api/gorev_router.py</div>
-              </div>
-              <div class="halka-ok-isaret">↓ DTO Dönüşümü (Pydantic -&gt; Application Girdi)</div>
-              <div class="halka-kutu" data-halka="Application">
-                <div class="halka-ust">
-                  <span class="halka-ad">3. Application: Use Case</span>
-                  <span class="rozet info">HAZIR</span>
-                </div>
-                <div class="halka-bilesen">application/use_cases/*</div>
-              </div>
-              <div class="halka-ok-isaret">↓ İş Kuralı ve Durum Makinesi Denetimi</div>
-              <div class="halka-kutu" data-halka="Domain">
-                <div class="halka-ust">
-                  <span class="halka-ad">2. Domain: Gorev Entity &amp; İş Kuralı</span>
-                  <span class="rozet info">HAZIR</span>
-                </div>
-                <div class="halka-bilesen">domain/entities/gorev.py · value_objects/</div>
-              </div>
-              <div class="halka-ok-isaret">↓ Soyut GorevRepositoryArayuzu (DIP)</div>
-              <div class="halka-kutu" data-halka="Infrastructure">
-                <div class="halka-ust">
-                  <span class="halka-ad">1. Infrastructure: Repository Adaptörü</span>
-                  <span class="rozet info">HAZIR</span>
-                </div>
-                <div class="halka-bilesen">SqliteGorevRepository / InMemoryGorevRepository</div>
-              </div>
-            </div>
-
-            <div id="akis-istisna-alani" class="istisna-kutusu basari">
-              <div style="font-size:11px;font-weight:700;color:var(--cyan);font-family:var(--font-mono)">KATMAN ÇIKTI &amp; GLOBAL EXCEPTION HANDLER MÜFETTİŞİ</div>
-              <div style="font-size:12px;color:var(--text-muted);margin-top:4px">
-                Herhangi bir işlem çalıştırdığınızda fırlatılan Domain istisna sınıfı veya dönen API JSON çıktısı burada sergilenir.
-              </div>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- SEKME 2: DOMAIN İŞ KURALLARI & 4x4 DURUM MAKİNESİ LABORATUVARI -->
-      <section id="sekme-kurallar" class="sekme-paneli">
-        <div class="sunum-notu">
-          <div>
-            <span class="sunum-notu-etiket">Sunum Odak Notu (Bunu Anlat)</span>
-            <p class="sunum-notu-metin">
-              Burada <strong>Rich Domain Model</strong> ve <strong>Anemic Model'den Kaçınma</strong> vurgulanır: Başlık sınırı, geçmiş tarih engeli, tamamlanmış görev kilidi, kritik görev silme koruması ve 4×4 durum geçiş matrisi doğrudan Domain katmanı tarafından zorlanır; veritabanı veya router değişse bile kurallar korunur.
-            </p>
+            <div id="kod-satirlar-alani" class="kod-satirlar"></div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <span id="lab-durum-sayac" class="rozet info">0 / 5 Kural Doğrulandı</span>
-            <button type="button" id="lab-hepsini-test-et-btn" class="btn btn-primary btn-sm">5 Zorunlu Kuralı Canlı Test Et</button>
-          </div>
-        </div>
+        </section>
 
-        <div id="is-kurallari-izgara" class="kurallar-izgara"></div>
-
-        <div class="matris-ve-fsm">
-          <div class="panel">
-            <div class="panel-baslik-satir">
-              <div>
-                <h2 class="panel-baslik">4×4 Durum Geçiş Matrisi (Tıklanabilir Canlı Test)</h2>
-                <p class="panel-alt">Herhangi bir hücreye tıklayarak kaynak durumdan hedef duruma gerçek PATCH isteği gönderin.</p>
-              </div>
-              <span class="rozet ok">GorevDurumu.gecis_yapilabilir_mi()</span>
-            </div>
-            <div id="matris-tablo-alani" style="overflow-x:auto"></div>
-            <div id="matris-sonuc-kutusu" style="margin-top:12px">
-              <div class="istisna-kutusu basari">
-                <strong style="font-size:12px;color:var(--cyan)">Matris Test Çıktısı:</strong> Yukarıdaki 16 hücreden birine tıkladığınızda sistem gerçek bir deneme göreviyle API üzerinden geçişi test eder ve dönen HTTP kodunu + JSON yanıtını burada gösterir.
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-baslik-satir">
-              <div>
-                <h2 class="panel-baslik">Canlı Durum Makinesi (Finite State Machine)</h2>
-                <p class="panel-alt">Düğümlerdeki sayılar aktif veritabanındaki gerçek görev dağılımını gösterir.</p>
-              </div>
-            </div>
-            <div class="svg-sahne">
-              <svg viewBox="0 0 500 320" role="img" aria-label="Durum Makinesi SVG">
-                <defs>
-                  <marker id="okYesil" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#059669" /></marker>
-                  <marker id="okKirmizi" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#e11d48" /></marker>
-                </defs>
-                <path d="M 162 82 L 322 82" stroke="#059669" stroke-width="2.2" fill="none" marker-end="url(#okYesil)" />
-                <text x="242" y="73" text-anchor="middle" fill="#047857" font-size="10" font-weight="600" font-family="monospace">DEVAM_EDIYOR</text>
-                <path d="M 322 106 L 162 106" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 3" fill="none" marker-end="url(#okYesil)" />
-                <text x="242" y="121" text-anchor="middle" fill="#047857" font-size="10" font-family="monospace">BEKLEMEDE (Geri Al)</text>
-                <path d="M 398 132 L 398 218" stroke="#059669" stroke-width="2.2" fill="none" marker-end="url(#okYesil)" />
-                <text x="442" y="178" text-anchor="middle" fill="#047857" font-size="10" font-weight="600" font-family="monospace">TAMAMLA</text>
-                <path d="M 96 132 L 96 218" stroke="#059669" stroke-width="2" fill="none" marker-end="url(#okYesil)" />
-                <text x="58" y="178" text-anchor="middle" fill="#047857" font-size="10" font-weight="600" font-family="monospace">IPTAL</text>
-                <path d="M 332 128 L 154 224" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#okYesil)" />
-                <text x="220" y="176" text-anchor="middle" fill="#047857" font-size="10" font-weight="600" font-family="monospace">IPTAL</text>
-                <path d="M 150 128 L 336 224" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#okKirmizi)" />
-                <text x="285" y="188" text-anchor="middle" fill="#be123c" font-size="10" font-weight="700" font-family="monospace">YASAK (400)</text>
-
-                <rect x="34" y="60" width="126" height="68" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
-                <text x="97" y="86" text-anchor="middle" fill="#b45309" font-size="11.5" font-weight="700" font-family="monospace">BEKLEMEDE</text>
-                <text id="fsm-say-beklemede" x="97" y="109" text-anchor="middle" fill="#78350f" font-size="12.5" font-weight="800" font-family="monospace">0 görev</text>
-
-                <rect x="326" y="60" width="144" height="68" rx="11" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
-                <text x="398" y="86" text-anchor="middle" fill="#3730a3" font-size="11.5" font-weight="700" font-family="monospace">DEVAM_EDIYOR</text>
-                <text id="fsm-say-devam" x="398" y="109" text-anchor="middle" fill="#1e1b4b" font-size="12.5" font-weight="800" font-family="monospace">0 görev</text>
-
-                <rect x="326" y="222" width="144" height="72" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
-                <text x="398" y="246" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="700" font-family="monospace">TAMAMLANDI</text>
-                <text id="fsm-say-tamamlandi" x="398" y="268" text-anchor="middle" fill="#064e3b" font-size="12.5" font-weight="800" font-family="monospace">0 görev</text>
-                <text x="398" y="285" text-anchor="middle" fill="#059669" font-size="9" font-weight="600" font-family="monospace">[KİLİTLİ TERMİNAL]</text>
-
-                <rect x="34" y="222" width="126" height="72" rx="11" fill="#fff1f2" stroke="#e11d48" stroke-width="2" />
-                <text x="97" y="246" text-anchor="middle" fill="#be123c" font-size="11.5" font-weight="700" font-family="monospace">IPTAL_EDILDI</text>
-                <text id="fsm-say-iptal" x="97" y="268" text-anchor="middle" fill="#881337" font-size="12.5" font-weight="800" font-family="monospace">0 görev</text>
-                <text x="97" y="285" text-anchor="middle" fill="#e11d48" font-size="9" font-weight="600" font-family="monospace">[TERMİNAL]</text>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SEKME 3: CLEAN ARCHITECTURE, SOLID & CANLI AST DENETİMİ -->
-      <section id="sekme-mimari" class="sekme-paneli">
-        <div class="sunum-notu">
-          <div>
-            <span class="sunum-notu-etiket">Sunum Odak Notu (Bunu Anlat)</span>
-            <p class="sunum-notu-metin">
-              Burada <strong>Dependency Rule (Bağımlılık Kuralı)</strong> ve <strong>SOLID (S-O-L-I-D)</strong> ilkeleri kanıtlanır: Python <code>ast</code> modülü çalışma zamanında <code>domain/</code> ve <code>application/</code> dosyalarını tarayarak dış çerçeve importunun <strong>0</strong> olduğunu doğrular.
-            </p>
-          </div>
-          <button type="button" id="ast-denetim-calistir-btn" class="btn btn-cyan btn-sm">Canlı AST Denetimi Çalıştır</button>
-        </div>
-
-        <div id="katman-dizin-izgara" class="katman-agac-izgara"></div>
-
-        <div class="mimari-izgara">
-          <div class="panel">
-            <div class="panel-baslik-satir">
-              <div>
-                <h2 class="panel-baslik">İçe Doğru Bağımlılık Halkaları (Tıklanabilir)</h2>
-                <p class="panel-alt">Halkaya tıklayarak katmandaki Python dosyalarını görüntüleyin.</p>
-              </div>
-              <span id="ast-toplam-etiket" class="rozet ok">0 Dış Bağımlılık İhlali</span>
-            </div>
-            <div class="svg-sahne">
-              <svg viewBox="0 0 500 320" role="img" aria-label="Clean Architecture Halkaları">
-                <defs>
-                  <marker id="okCam" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0284c7" /></marker>
-                </defs>
-                <g class="tiklanir-halka" data-halka-katman="presentation">
-                  <rect x="16" y="14" width="468" height="292" rx="20" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
-                  <text x="32" y="38" fill="#1d4ed8" font-size="11.5" font-weight="700" font-family="monospace">4. PRESENTATION (FastAPI + Kokpit SPA + Şemalar)</text>
-                </g>
-                <g class="tiklanir-halka" data-halka-katman="infrastructure">
-                  <rect x="48" y="52" width="404" height="236" rx="16" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2" />
-                  <text x="64" y="76" fill="#6d28d9" font-size="11.5" font-weight="700" font-family="monospace">3. INFRASTRUCTURE (SQLite / InMemory / DI / AST)</text>
-                </g>
-                <g class="tiklanir-halka" data-halka-katman="application">
-                  <rect x="84" y="92" width="332" height="178" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
-                  <text x="100" y="116" fill="#047857" font-size="11.5" font-weight="700" font-family="monospace">2. APPLICATION (UseCase + DTO — Sadece Domain)</text>
-                </g>
-                <g class="tiklanir-halka" data-halka-katman="domain">
-                  <rect x="126" y="134" width="248" height="118" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.5" />
-                  <text x="250" y="168" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800" font-family="monospace">1. DOMAIN (ÇEKİRDEK)</text>
-                  <text x="250" y="190" text-anchor="middle" fill="#b45309" font-size="10.5" font-family="monospace">Gorev + Value Objects + ABC Port</text>
-                  <text x="250" y="216" text-anchor="middle" fill="#78350f" font-size="10.5" font-weight="800" font-family="monospace">DIŞ BAĞIMLILIK SAYISI: 0</text>
-                </g>
-                <path d="M 32 182 L 118 182" stroke="#0284c7" stroke-width="2.2" marker-end="url(#okCam)" />
-              </svg>
-            </div>
-            <div id="halka-secim-bilgisi" style="margin-top:10px;font-size:12px;color:var(--text-muted)">
-              Katman seçmek için halkalardan birine tıklayın.
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-baslik-satir">
-              <div>
-                <h2 class="panel-baslik">Canlı Sıralama (Sequence) Akışı</h2>
-                <p id="siralama-alt-baslik" class="panel-alt">Son gerçek API çağrısının katmanlar arası sıralama izi.</p>
-              </div>
-            </div>
-            <div id="siralama-svg-alani" class="svg-sahne"></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-baslik-satir">
+        <!-- ===============================================================
+             GÖRÜNÜM 5: HTTP / JSON İZLER & DEPO KARŞILAŞTIRMA
+             =============================================================== -->
+        <section id="sekme-loglar" class="sekme-paneli">
+          <div class="panel-ust-bar">
             <div>
-              <h2 class="panel-baslik">SOLID Prensipleri Canlı Kod Eşleştirmesi</h2>
-              <p class="panel-alt">Herhangi bir karta tıklayarak ilgili Python kaynak dosyasını alttaki kod okuyucuda açın.</p>
+              <h2 class="panel-baslik">HTTP / JSON İzler ve Repository Adaptör Karşılaştırması</h2>
+              <p class="panel-alt"><code>SqliteGorevRepository</code> ile <code>InMemoryGorevRepository</code> arasında tek tıkla geçiş yapın ve tüm TR-... izlerini inceleyin.</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-outline btn-sm" data-depo="sqlite">SQLite'a Geç</button>
+              <button type="button" class="btn btn-outline btn-sm" data-depo="memory">In-Memory'ye Geç</button>
             </div>
           </div>
-          <div id="solid-izgara" class="solid-izgara"></div>
-        </div>
 
-        <div class="panel">
-          <div class="panel-baslik-satir">
-            <div>
-              <h2 id="ast-rapor-baslik" class="panel-baslik">Canlı Python AST Bağımlılık Denetim Tablosu</h2>
-              <p id="ast-rapor-alt" class="panel-alt">domain/ ve application/ dahil tüm dosyalar taranıyor...</p>
-            </div>
-            <div id="ast-katman-ozet-rozetler" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-          </div>
-          <div class="tablo-sarici">
-            <table class="veri-tablo">
-              <thead>
-                <tr>
-                  <th>Dosya</th>
-                  <th>Katman</th>
-                  <th>Satır</th>
-                  <th>Sınıflar / Fonksiyonlar</th>
-                  <th>Katman İçi / İç Importlar</th>
-                  <th>Standart Dışı Dış Paket</th>
-                  <th>Durum</th>
-                  <th>Kod</th>
-                </tr>
-              </thead>
-              <tbody id="ast-dosya-govde"></tbody>
-            </table>
-          </div>
-        </div>
+          <div id="lsp-karsilastirma-izgara" class="lsp-izgara"></div>
 
-        <div class="kod-sarici">
-          <div class="kod-ust">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <strong style="font-size:12px;color:var(--cyan)">Salt Okunur Kaynak Kod Müfettişi:</strong>
-              <select id="kod-dosya-secici" class="select" style="font-family:var(--font-mono);font-size:12px"></select>
-            </div>
-            <span id="kod-dosya-meta" class="uuid-tag">—</span>
-          </div>
-          <div id="kod-satirlar-alani" class="kod-satirlar"></div>
-        </div>
-      </section>
-
-      <!-- SEKME 4: CANLI HTTP / JSON & DEPO KARŞILAŞTIRMA DENETÇİSİ -->
-      <section id="sekme-loglar" class="sekme-paneli">
-        <div class="sunum-notu">
-          <div>
-            <span class="sunum-notu-etiket">Sunum Odak Notu (Bunu Anlat)</span>
-            <p class="sunum-notu-metin">
-              Burada <strong>Liskov Substitution (LSP)</strong> ve <strong>Dependency Inversion (DIP)</strong> gösterilir: Aynı <code>GorevRepositoryArayuzu</code> sözleşmesi altında <code>SqliteGorevRepository</code> ile <code>InMemoryGorevRepository</code> tek tıkla yer değiştirir; aşağıdaki HTTP/JSON izleri iki adaptörün de özdeş Domain kurallarıyla çalıştığını kanıtlar.
-            </p>
-          </div>
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn btn-cyan btn-sm" data-depo="sqlite">SQLite'a Geç</button>
-            <button type="button" class="btn btn-emerald btn-sm" data-depo="memory">In-Memory'ye Geç</button>
-          </div>
-        </div>
-
-        <div id="lsp-karsilastirma-izgara" class="lsp-izgara"></div>
-
-        <div class="filtre-cubugu">
-          <div class="filtre-satir">
-            <div class="seg-anahtar">
+          <div class="filtre-bar">
+            <div class="gorunum-secici">
               <button type="button" class="seg-btn aktif" data-log-seviye="">Tümü</button>
               <button type="button" class="seg-btn" data-log-seviye="BASARILI">Başarılı (2xx)</button>
               <button type="button" class="seg-btn" data-log-seviye="DOMAIN_IHLALI">Domain İhlali</button>
               <button type="button" class="seg-btn" data-log-seviye="HATA">Hata</button>
             </div>
-            <input id="log-arama-input" type="text" class="input" style="flex:1;min-width:200px" placeholder="Trace ID, endpoint, UseCase veya hata kodu ara..." />
-            <button type="button" id="log-canli-btn" class="btn btn-emerald btn-sm">Canlı İzleme: AÇIK</button>
-            <button type="button" id="log-yenile-btn" class="btn btn-sm">Yenile</button>
-            <button type="button" id="log-indir-btn" class="btn btn-cyan btn-sm">JSON İndir</button>
-            <button type="button" id="log-temizle-btn" class="btn btn-rose btn-sm">Temizle</button>
-          </div>
-        </div>
-
-        <div class="log-bolunmus">
-          <div class="panel">
-            <div class="panel-baslik-satir">
-              <h2 class="panel-baslik">HTTP / JSON İşlem Akışı (<span id="log-adet-span">0</span> kayıt)</h2>
-              <span class="uuid-tag">En yeniden eskiye · Açılır JSON gövdeleri</span>
-            </div>
-            <div id="log-listesi-alani" class="log-listesi"></div>
+            <input id="log-arama-input" type="text" class="input arama-input" placeholder="Trace ID (TR-...), endpoint, UseCase veya hata kodu ara..." />
+            <button type="button" id="log-canli-btn" class="btn btn-outline btn-sm">Canlı İzleme: AÇIK</button>
+            <button type="button" id="log-yenile-btn" class="btn btn-ghost btn-sm">Yenile</button>
+            <button type="button" id="log-indir-btn" class="btn btn-outline btn-sm">JSON İndir</button>
+            <button type="button" id="log-temizle-btn" class="btn btn-outline-danger btn-sm">Temizle</button>
           </div>
 
-          <div class="panel">
-            <div class="panel-baslik-satir">
-              <h2 class="panel-baslik">Seçili İz Katman Detayı</h2>
-              <span id="secili-iz-etiket" class="uuid-tag">Seçilmedi</span>
+          <div class="log-bolunmus">
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <h2 class="panel-baslik">HTTP / JSON İşlem Akışı (<span id="log-adet-span">0</span> kayıt)</h2>
+                <span class="uuid-tag">En yeniden eskiye</span>
+              </div>
+              <div id="log-listesi-alani" class="log-listesi"></div>
             </div>
-            <div id="secili-iz-detay" style="font-size:12px;color:var(--text-muted)">
-              Soldan bir HTTP işlem kaydına tıklayarak 4 katman yürütme zincirini, kaynak istisna sınıfını ve tam JSON yükünü inceleyin.
+
+            <div class="panel">
+              <div class="panel-baslik-satir">
+                <h2 class="panel-baslik">Seçili İz Katman Detayı</h2>
+                <span id="secili-iz-etiket" class="uuid-tag">Seçilmedi</span>
+              </div>
+              <div id="secili-iz-detay" style="font-size:12.5px;color:var(--text-muted)">
+                Soldan bir HTTP işlem kaydına tıklayarak 4 katman yürütme zincirini, kaynak istisna sınıfını ve tam JSON yükünü inceleyin.
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-    </main>
+      </main>
+    </div>
   </div>
 
-  <!-- Görev Oluştur / Düzenle Modalı -->
+  <!-- İŞ EMRİ OLUŞTUR / DÜZENLE DİALOG PENCERESİ -->
   <div id="gorev-modal" class="modal-arka" role="dialog" aria-modal="true">
     <div class="modal-kart">
       <div class="modal-ust">
         <div>
-          <h3 id="modal-baslik" style="margin:0;font-size:15px;font-weight:700">Yeni Görev Oluştur</h3>
-          <p id="modal-alt-bilgi" style="margin:2px 0 0;font-size:11px;color:var(--text-muted)">Standart doğrulama veya Baypas modu ile Domain kurallarını deneyin.</p>
+          <h3 id="modal-baslik" class="modal-baslik">Yeni İş Emri Oluştur</h3>
+          <p id="modal-alt-bilgi" class="modal-alt">Operasyon birimi ve standart iş emri şablonu seçerek yeni kayıt açın.</p>
         </div>
-        <button type="button" id="modal-kapat-btn" class="btn btn-sm">Kapat</button>
+        <button type="button" id="modal-kapat-btn" class="btn btn-ghost btn-sm">Kapat</button>
       </div>
 
       <form id="gorev-form" class="modal-govde">
         <input type="hidden" id="form-gorev-id" />
 
-        <div id="zehirli-payload-seridi" style="display:none;gap:6px;flex-wrap:wrap;padding:9px 11px;border-radius:9px;background:#fff1f2;border:1px solid #fecdd3">
-          <span style="font-size:11px;font-weight:700;color:#be123c;width:100%">Baypas Aktif — Domain'i Zorlamak İçin Hızlı Veri Doldur:</span>
-          <button type="button" id="zehir-kisa-baslik-btn" class="btn btn-rose btn-sm">Kısa Başlık ("ab") Doldur -&gt; 422</button>
-          <button type="button" id="zehir-gecmis-tarih-btn" class="btn btn-rose btn-sm">Geçmiş Tarih Doldur -&gt; 422</button>
+        <div id="zehirli-payload-seridi" class="baypas-serit" style="display:none">
+          <span class="baypas-serit-baslik">Baypas Modu Aktif — Domain Doğrulamasını Test Et:</span>
+          <button type="button" id="zehir-kisa-baslik-btn" class="btn btn-outline-danger btn-sm">Kısa Başlık ("ab") → 422</button>
+          <button type="button" id="zehir-gecmis-tarih-btn" class="btn btn-outline-danger btn-sm">Geçmiş Tarih → 422</button>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:4px">
-          <label for="form-baslik" style="font-size:12px;font-weight:600;color:var(--text-muted)">Başlık (Domain Kuralı: 3–100 karakter)</label>
-          <input id="form-baslik" type="text" class="input" required minlength="3" maxlength="100" placeholder="Örn: API Güvenlik Katmanını Doğrula" />
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:4px">
-          <label for="form-aciklama" style="font-size:12px;font-weight:600;color:var(--text-muted)">Açıklama</label>
-          <textarea id="form-aciklama" rows="3" class="textarea" placeholder="Teknik kapsam ve kabul ölçütleri..."></textarea>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <label for="form-oncelik" style="font-size:12px;font-weight:600;color:var(--text-muted)">Öncelik</label>
-            <select id="form-oncelik" class="select">
-              <option value="DUSUK">DUSUK</option>
-              <option value="ORTA" selected>ORTA</option>
-              <option value="YUKSEK">YUKSEK</option>
-              <option value="KRITIK">KRITIK</option>
+        <div id="birim-sablon-satir" class="form-iki-kolon">
+          <div class="form-alan">
+            <label for="form-birim">Operasyon Birimi</label>
+            <select id="form-birim" class="select">
+              <option value="Biyomedikal">Biyomedikal &amp; Teknik Servis</option>
+              <option value="Sterilizasyon">Sterilizasyon Birimi</option>
+              <option value="Laboratuvar">Laboratuvar Operasyonları</option>
+              <option value="Eczane">Eczane &amp; Tıbbi Sarf</option>
+              <option value="Tesis">Tesis &amp; Teknik Altyapı</option>
+              <option value="Destek">Destek &amp; Hizmet</option>
             </select>
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px">
-            <label for="form-bitis" style="font-size:12px;font-weight:600;color:var(--text-muted)">Bitiş Tarihi (Geçmiş tarih engelli)</label>
+          <div class="form-alan">
+            <label for="form-sablon">Birim İş Emri Şablonu</label>
+            <select id="form-sablon" class="select">
+              <option value="">— Standart şablon seçin —</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-alan">
+          <label for="form-baslik">İş Emri Başlığı (3–100 karakter)</label>
+          <input id="form-baslik" type="text" class="input" required minlength="3" maxlength="100" placeholder="Şablon seçin veya iş emri başlığı yazın..." />
+        </div>
+
+        <div class="form-alan">
+          <label for="form-aciklama">Açıklama &amp; Teknik Kapsam</label>
+          <textarea id="form-aciklama" rows="3" class="textarea" placeholder="Servis, cihaz/oda bilgisi ve yapılacak işlem..."></textarea>
+        </div>
+
+        <div class="form-iki-kolon">
+          <div class="form-alan">
+            <label for="form-oncelik">Öncelik</label>
+            <select id="form-oncelik" class="select">
+              <option value="DUSUK">Düşük</option>
+              <option value="ORTA" selected>Orta</option>
+              <option value="YUKSEK">Yüksek</option>
+              <option value="KRITIK">Kritik</option>
+            </select>
+          </div>
+          <div class="form-alan">
+            <label for="form-bitis">Hedef Bitiş Tarihi (Geçmiş tarih engelli)</label>
             <input id="form-bitis" type="datetime-local" class="input" />
           </div>
         </div>
+
+        <label id="koruma-secim-sarici" class="koruma-secim-kutu">
+          <input id="form-korumali" type="checkbox" />
+          <div>
+            <strong>Silme Korumalı İş Emri (Oluşturulduktan sonra kilidi kaldırılamaz)</strong>
+            <span>İşaretli kayıtlar Domain katmanı tarafından korunur; düzenleme ile kaldırılamaz, yalnızca İptal Edildi durumuna alınıp silinebilir.</span>
+          </div>
+        </label>
 
         <label id="tarih-temizle-sarici" style="display:none;align-items:center;gap:8px;font-size:12px;color:var(--text-muted)">
           <input id="form-tarih-temizle" type="checkbox" />
           <span>Mevcut bitiş tarihini kaldır</span>
         </label>
 
-        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid var(--border)">
-          <button type="button" id="modal-iptal-btn" class="btn">Vazgeç</button>
-          <button type="submit" class="btn btn-primary">API'ye Gönder</button>
+        <div class="modal-alt-butonlar">
+          <button type="button" id="modal-iptal-btn" class="btn btn-ghost">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">İş Emrini Kaydet</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Sağ Görev Detay Çekmecesi -->
+  <!-- SAĞ İŞ EMRİ DETAY PANELİ -->
   <div id="gorev-cekmece" class="cekmece-arka">
     <div class="cekmece-panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:10px">
+      <div class="cekmece-ust">
         <div>
-          <h3 id="cekmece-baslik" style="margin:0;font-size:15px;font-weight:700">Görev Detayı</h3>
+          <h3 id="cekmece-baslik" class="modal-baslik">İş Emri Detayı</h3>
           <span id="cekmece-id" class="uuid-tag">—</span>
         </div>
-        <button type="button" id="cekmece-kapat-btn" class="btn btn-sm">Kapat</button>
+        <button type="button" id="cekmece-kapat-btn" class="btn btn-ghost btn-sm">Kapat</button>
       </div>
       <div id="cekmece-icerik" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
   </div>
 
-  <script src="/static/app.js?v=6"></script>
+  <!-- ORTALI KURUMSAL UYARI / DOMAIN İHLAL MODALI (C# MessageBox Tarzı) -->
+  <div id="uyari-modal" class="uyari-modal-arka" role="alertdialog" aria-modal="true">
+    <div class="uyari-modal-kart">
+      <div class="uyari-modal-ust">
+        <div class="uyari-modal-baslik-grup">
+          <span class="uyari-ikon">!</span>
+          <h3 id="uyari-modal-baslik" class="uyari-modal-baslik">Domain Kural Uyarısı</h3>
+        </div>
+        <span id="uyari-modal-trace" class="uuid-tag">TR-—</span>
+      </div>
+      <div id="uyari-modal-mesaj" class="uyari-modal-mesaj"></div>
+      <div class="uyari-modal-alt">
+        <button type="button" id="uyari-modal-akis-btn" class="btn btn-outline">Katman Akışında İncele</button>
+        <button type="button" id="uyari-modal-kapat-btn" class="btn btn-primary">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=16"></script>
 </body>
 </html>
