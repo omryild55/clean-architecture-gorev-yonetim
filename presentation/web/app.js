@@ -530,6 +530,32 @@
       })
       .join("");
 
+    const domainBaslikHaritasi = {
+      GECERSIZ_DURUM_GECISI: "2. Domain · Durum Makinesi",
+      KILITLI_GOREV: "2. Domain · Kilit Kuralı",
+      KRITIK_GOREV_SILINEMEZ: "2. Domain · Silme Koruması",
+      GECMIS_TARIH: "2. Domain · Geçmiş Tarih",
+      GECERSIZ_BASLIK: "2. Domain · Başlık Kuralı",
+      GOREV_BULUNAMADI: "2. Domain · Kayıt Kontrolü",
+    };
+    const miniAd2 = document.getElementById("mini-ad-2");
+    if (miniAd2) {
+      miniAd2.textContent = domainBaslikHaritasi[iz.domainHataKodu] || "2. Domain · Gorev Kuralları";
+    }
+
+    const nedenEl = document.getElementById("pano-akis-neden");
+    if (nedenEl) {
+      if (!iz.basarili) {
+        const kuralEtiket = iz.domainIstisnaSinifi || iz.domainHataKodu || `HTTP ${iz.durumKodu}`;
+        const mesaj = iz.veri?.mesaj || "İstek Domain kurallarına takıldığı için engellendi.";
+        nedenEl.innerHTML = `<strong>Engelleme Nedeni (${htmlKacis(kuralEtiket)}):</strong> ${htmlKacis(mesaj)}`;
+        nedenEl.style.display = "block";
+      } else {
+        nedenEl.style.display = "none";
+        nedenEl.innerHTML = "";
+      }
+    }
+
     for (let i = 0; i < zincir.length; i++) {
       if (kokpitDurumu.animasyonSayaci !== mevcutTur) return;
       const kutu = document.getElementById(`akis-kutu-${i}`);
@@ -547,11 +573,16 @@
 
       const miniKutu = document.getElementById(`mini-halka-${i}`);
       const miniDurum = document.getElementById(`mini-durum-${i}`);
+      const miniDetay = document.getElementById(`mini-detay-${i}`);
       if (miniKutu) {
         miniKutu.className = `mini-halka ${zincir[i].durum}`;
       }
       if (miniDurum) {
         miniDurum.textContent = zincir[i].etiket;
+      }
+      if (miniDetay) {
+        miniDetay.textContent = zincir[i].bilesen;
+        miniDetay.title = zincir[i].bilesen;
       }
     }
 
@@ -723,14 +754,16 @@
     if (g.durum === "BEKLEMEDE") {
       parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="TAMAMLANDI">Atlamayı Dene (400)</button>`);
     }
-    if (g.durum === "TAMAMLANDI") {
-      parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="kilit" data-id="${htmlKacis(g.id)}">Kilidi Zorla (400)</button>`);
-    }
     if (g.durum === "IPTAL_EDILDI") {
       parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="DEVAM_EDIYOR">Yeniden Başlat (400)</button>`);
     }
 
-    parcalar.push(`<button type="button" class="btn btn-sm" data-islem="duzenle" data-id="${htmlKacis(g.id)}">Düzenle</button>`);
+    if (g.durum === "TAMAMLANDI") {
+      parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="durum" data-id="${htmlKacis(g.id)}" data-hedef="DEVAM_EDIYOR" title="Tamamlanmış görev tekrar Devam Ediyor veya Beklemede yapılamaz (HTTP 400)">Geri Açmayı Dene (400)</button>`);
+      parcalar.push(`<button type="button" class="btn btn-amber btn-sm" data-islem="kilit" data-id="${htmlKacis(g.id)}" title="Tamamlanmış kayıt salt okunurdur — düzenleme engellenir (HTTP 400)">Düzenlemeyi Dene (400)</button>`);
+    } else {
+      parcalar.push(`<button type="button" class="btn btn-sm" data-islem="duzenle" data-id="${htmlKacis(g.id)}">Düzenle</button>`);
+    }
     const silYazi = korumaliMi(g) ? "Silmeyi Dene (400)" : "Sil";
     parcalar.push(`<button type="button" class="btn btn-rose btn-sm" data-islem="sil" data-id="${htmlKacis(g.id)}">${silYazi}</button>`);
 
@@ -940,17 +973,15 @@
     const zehirSerit = document.getElementById("zehirli-payload-seridi");
 
     kutu.classList.toggle("aktif", aktif);
+    form.setAttribute("novalidate", "novalidate");
+    baslikInput.removeAttribute("minlength");
+    baslikInput.removeAttribute("maxlength");
+    baslikInput.removeAttribute("required");
     if (aktif) {
-      aciklama.textContent = "AÇIK: HTML form engelleri kaldırıldı! Kısa başlık veya geçmiş tarih doğrudan API + Domain katmanına yollanır.";
-      form.setAttribute("novalidate", "novalidate");
-      baslikInput.removeAttribute("minlength");
-      baslikInput.removeAttribute("required");
+      aciklama.textContent = "AÇIK: Hızlı hatalı veri doldurma kısayolları etkin! Tüm doğrulamalar doğrudan Domain katmanında yapılır.";
       zehirSerit.style.display = "flex";
     } else {
-      aciklama.textContent = "Kapalı: Standart form kontrolleri aktif. Açıldığında tarayıcı doğrulaması kapatılır ve ham veri doğrudan API'ye gider.";
-      form.removeAttribute("novalidate");
-      baslikInput.setAttribute("minlength", "3");
-      baslikInput.setAttribute("required", "required");
+      aciklama.textContent = "Tüm form gönderimleri doğrudan API + Domain katmanına gider (tarayıcı baloncuğu kapalı).";
       zehirSerit.style.display = "none";
     }
   }

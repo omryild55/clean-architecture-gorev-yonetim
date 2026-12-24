@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MedOps — Hastane Operasyon &amp; Görev Yönetim Sistemi</title>
-  <link rel="stylesheet" href="/static/styles.css?v=17" />
+  <link rel="stylesheet" href="/static/styles.css?v=18" />
 </head>
 <body>
   <div id="bildirim-yigini" class="bildirim-yigini"></div>
@@ -174,25 +174,38 @@
             </div>
             <div class="pano-mini-halkalar">
               <div class="mini-halka" id="mini-halka-0">
-                <span class="mini-ad">4. Presentation</span>
-                <span class="mini-durum" id="mini-durum-0">BEKLİYOR</span>
+                <div class="mini-ust">
+                  <span class="mini-ad" id="mini-ad-0">4. Presentation</span>
+                  <span class="mini-durum" id="mini-durum-0">BEKLİYOR</span>
+                </div>
+                <span class="mini-detay" id="mini-detay-0">FastAPI Router</span>
               </div>
               <span class="mini-ok">→</span>
               <div class="mini-halka" id="mini-halka-1">
-                <span class="mini-ad">3. Application</span>
-                <span class="mini-durum" id="mini-durum-1">BEKLİYOR</span>
+                <div class="mini-ust">
+                  <span class="mini-ad" id="mini-ad-1">3. Application</span>
+                  <span class="mini-durum" id="mini-durum-1">BEKLİYOR</span>
+                </div>
+                <span class="mini-detay" id="mini-detay-1">Use Case</span>
               </div>
               <span class="mini-ok">→</span>
               <div class="mini-halka" id="mini-halka-2">
-                <span class="mini-ad">2. Domain (Kurallar)</span>
-                <span class="mini-durum" id="mini-durum-2">BEKLİYOR</span>
+                <div class="mini-ust">
+                  <span class="mini-ad" id="mini-ad-2">2. Domain · Gorev Kuralları</span>
+                  <span class="mini-durum" id="mini-durum-2">BEKLİYOR</span>
+                </div>
+                <span class="mini-detay" id="mini-detay-2">İş kuralı doğrulaması</span>
               </div>
               <span class="mini-ok">→</span>
               <div class="mini-halka" id="mini-halka-3">
-                <span class="mini-ad">1. Infrastructure (DB)</span>
-                <span class="mini-durum" id="mini-durum-3">BEKLİYOR</span>
+                <div class="mini-ust">
+                  <span class="mini-ad" id="mini-ad-3">1. Infrastructure (DB)</span>
+                  <span class="mini-durum" id="mini-durum-3">BEKLİYOR</span>
+                </div>
+                <span class="mini-detay" id="mini-detay-3">Repository Adaptörü</span>
               </div>
             </div>
+            <div id="pano-akis-neden" class="pano-akis-neden" style="display:none"></div>
           </div>
 
           <!-- Tek Satır Arama, Filtre ve Görünüm Çubuğu -->
@@ -227,7 +240,7 @@
                 <div class="bolum-baslik-sol">
                   <span class="durum-isaret isaret-beklemede"></span>
                   <span class="bolum-baslik">1. Beklemede</span>
-                  <span class="bolum-aciklama">Planlanmış, işleme alınmayı bekleyen talepler</span>
+                  <span class="bolum-aciklama">Planlanmış talepler · Doğrudan tamamlanamaz (400), geçmiş tarih engelli (422)</span>
                 </div>
                 <span id="sutun-say-beklemede" class="bolum-sayac">0</span>
               </div>
@@ -239,7 +252,7 @@
                 <div class="bolum-baslik-sol">
                   <span class="durum-isaret isaret-devam"></span>
                   <span class="bolum-baslik">2. Devam Ediyor</span>
-                  <span class="bolum-aciklama">Aktif müdahale ve bakım sürecindeki iş emirleri</span>
+                  <span class="bolum-aciklama">Aktif iş emirleri · Geçmiş tarihe güncellenemez (422), kritik/korumalı silinemez (400)</span>
                 </div>
                 <span id="sutun-say-devam" class="bolum-sayac">0</span>
               </div>
@@ -251,7 +264,7 @@
                 <div class="bolum-baslik-sol">
                   <span class="durum-isaret isaret-tamamlandi"></span>
                   <span class="bolum-baslik">3. Tamamlandı (Salt Okunur Kilitli)</span>
-                  <span class="bolum-aciklama">Kapatılmış ve denetim kaydı kilitlenmiş iş emirleri</span>
+                  <span class="bolum-aciklama">Kapatılmış, salt okunur kilitli kayıtlar · Düzenlenemez (400)</span>
                 </div>
                 <span id="sutun-say-tamamlandi" class="bolum-sayac">0</span>
               </div>
@@ -263,7 +276,7 @@
                 <div class="bolum-baslik-sol">
                   <span class="durum-isaret isaret-iptal"></span>
                   <span class="bolum-baslik">4. İptal Edildi (Terminal)</span>
-                  <span class="bolum-aciklama">Sonlandırılmış, yeniden başlatılamayan kayıtlar</span>
+                  <span class="bolum-aciklama">Sonlandırılmış terminal kayıtlar · Yeniden başlatılamaz (400)</span>
                 </div>
                 <span id="sutun-say-iptal" class="bolum-sayac">0</span>
               </div>
@@ -708,7 +721,7 @@
         <button type="button" id="modal-kapat-btn" class="btn btn-ghost btn-sm">Kapat</button>
       </div>
 
-      <form id="gorev-form" class="modal-govde">
+      <form id="gorev-form" class="modal-govde" novalidate>
         <input type="hidden" id="form-gorev-id" />
 
         <div id="zehirli-payload-seridi" class="baypas-serit" style="display:none">
@@ -739,7 +752,7 @@
 
         <div class="form-alan">
           <label for="form-baslik">İş Emri Başlığı (3–100 karakter)</label>
-          <input id="form-baslik" type="text" class="input" required minlength="3" maxlength="100" placeholder="Şablon seçin veya iş emri başlığı yazın..." />
+          <input id="form-baslik" type="text" class="input" placeholder="Şablon seçin veya iş emri başlığı yazın..." />
         </div>
 
         <div class="form-alan">
@@ -816,6 +829,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=17"></script>
+  <script src="/static/app.js?v=22"></script>
 </body>
 </html>

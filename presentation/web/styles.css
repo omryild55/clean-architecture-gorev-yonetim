@@ -1438,17 +1438,47 @@ pre.json-pre, .istisna-kutusu pre {
 
 .mini-halka {
   flex: 1;
-  min-width: 150px;
+  min-width: 170px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 7px 10px;
   border-radius: 6px;
   background: #f8fafc;
   border: 1px solid var(--border);
   border-left: 3px solid #cbd5e1;
   font-size: 11.5px;
+}
+
+.mini-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mini-detay {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-halka.ihlal .mini-detay {
+  color: #991b1b;
+  font-weight: 600;
+}
+
+.pano-akis-neden {
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 7px 11px;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
 }
 
 .mini-halka.ok {
