@@ -734,9 +734,15 @@ code {
 .gorev-butonlar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   padding-top: 9px;
   border-top: 1px solid #edf1f6;
+}
+
+.gorev-butonlar .btn-sm {
+  padding: 4px 7px;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 /* Birim ve Durum Rozetleri */
