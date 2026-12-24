@@ -559,17 +559,27 @@ code {
 
 /* ==================== BÖLÜMLÜ GENİŞ KURUMSAL KART DÜZENİ ==================== */
 .durum-bolumleri {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
 }
 
 .durum-bolumu {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px 16px 16px;
+  padding: 12px;
   box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+#bolum-silinenler {
+  grid-column: 1 / -1;
+}
+
+#bolum-silinenler .kart-izgara {
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
 }
 
 .bolum-baslik-satir {
@@ -606,7 +616,8 @@ code {
 }
 
 .bolum-aciklama {
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.3;
   color: var(--text-dim);
 }
 
@@ -623,8 +634,8 @@ code {
 
 .kart-izgara {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
-  gap: 12px;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .bos-sutun {
@@ -695,8 +706,9 @@ code {
 .durum-adimlari {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #9ca3af;
   padding: 5px 8px;
@@ -1604,4 +1616,16 @@ pre.json-pre, .istisna-kutusu pre {
   background: #fef2f2;
   color: #991b1b;
   border: 1px solid #fecaca;
+}
+
+@media (max-width: 1280px) {
+  .durum-bolumleri {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .durum-bolumleri {
+    grid-template-columns: 1fr;
+  }
 }

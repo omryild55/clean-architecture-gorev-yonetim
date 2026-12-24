@@ -1867,7 +1867,7 @@
       kokpitDurumu.gorunumModu = "kanban";
       document.getElementById("gorunum-kanban-btn").classList.add("aktif");
       document.getElementById("gorunum-liste-btn").classList.remove("aktif");
-      document.getElementById("kanban-alani").style.display = "flex";
+      document.getElementById("kanban-alani").style.display = "";
       document.getElementById("liste-alani").style.display = "none";
     });
     document.getElementById("gorunum-liste-btn").addEventListener("click", () => {
