@@ -52,7 +52,7 @@ _IS_KURALLARI_OZETI: list[dict[str, Any]] = [
         "hata_kodu": "GECERSIZ_DURUM_GECISI",
         "http_kod": 400,
         "dosya": "domain/entities/gorev.py",
-        "aciklama": "BEKLEMEDE doğrudan TAMAMLANDI olamaz; IPTAL_EDILDI görev yeniden başlatılamaz.",
+        "aciklama": "BEKLEMEDE doğrudan TAMAMLANDI olamaz; TAMAMLANDI ve IPTAL_EDILDI terminal durumlardır (yeniden açılamaz).",
     },
     {
         "kural_no": 3,
@@ -61,16 +61,16 @@ _IS_KURALLARI_OZETI: list[dict[str, Any]] = [
         "hata_kodu": "KILITLI_GOREV",
         "http_kod": 400,
         "dosya": "domain/entities/gorev.py",
-        "aciklama": "TAMAMLANDI durumundaki görevin alanları değiştirilemez (PUT 400).",
+        "aciklama": "TAMAMLANDI durumundaki görev salt okunurdur; alanları değiştirilemez ve korumalı kilit düzenlemeden kaldırılamaz (PUT 400).",
     },
     {
         "kural_no": 4,
-        "baslik": "Kritik Aktif Görev Silme Koruması",
+        "baslik": "Kritik Aktif & Korumalı Görev Silme Koruması",
         "hata_sinifi": "KritikGorevSilinemezHatasi",
         "hata_kodu": "KRITIK_GOREV_SILINEMEZ",
         "http_kod": 400,
         "dosya": "domain/entities/gorev.py",
-        "aciklama": "Önceliği KRITIK ve durumu DEVAM_EDIYOR olan görev doğrudan silinemez.",
+        "aciklama": "KRITIK + DEVAM_EDIYOR veya Korumalı işaretli görev doğrudan silinemez; ancak IPTAL_EDILDI sonrasında silinebilir.",
     },
     {
         "kural_no": 5,
